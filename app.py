@@ -7,6 +7,7 @@ from extensions import db, migrate
 from endpoints.health import register_health
 from endpoints.auth import register_auth
 from endpoints.account import register_account
+from endpoints.brands import register_brands
 import models
 
 def create_app(config=None):
@@ -34,6 +35,7 @@ def create_app(config=None):
     register_health(app, db)
     register_auth(app)
     register_account(app)
+    register_brands(app)
     return app
 
 app = create_app()
