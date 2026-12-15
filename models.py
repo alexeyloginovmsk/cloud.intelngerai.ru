@@ -7,6 +7,9 @@ class User(db.Model):
     email = db.Column(db.String(254), unique=True, nullable=False)
     name = db.Column(db.String(120), nullable=False)
     password_hash = db.Column(db.String(512), nullable=False)
+    bio = db.Column(db.String(500), nullable=False, default="", server_default="")
+    theme = db.Column(db.String(10), nullable=False, default="system", server_default="system")
+    avatar = db.Column(db.LargeBinary, nullable=True)
     def set_password(self, value):
         self.password_hash = generate_password_hash(value, method="pbkdf2:sha256:1000000")
     def verify(self, value):
