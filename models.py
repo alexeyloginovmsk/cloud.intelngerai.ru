@@ -50,3 +50,14 @@ class Brandbook(db.Model):
         db.UniqueConstraint("organization_id", "name", name="uq_brand_org_name"),
         CheckConstraint("status IN ('draft','approved','archived')", name="ck_brand_status"),
     )
+
+class Project(db.Model):
+    __tablename__ = "projects"
+    id = db.Column(db.Integer, primary_key=True)
+    organization_id = db.Column(db.Integer, db.ForeignKey("organizations.id"), nullable=False, index=True)
+    brand_id = db.Column(db.Integer, db.ForeignKey("brandbooks.id"), nullable=True)
+    name = db.Column(db.String(120), nullable=False)
+    description = db.Column(db.Text, nullable=False, default="")
+    status = db.Column(db.String(16), nullable=False, default="draft")
+    updated_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
+    __table_args__ = (CheckConstraint("status IN ('draft','active','review','done','archived')", name="ck_project_status"),)
