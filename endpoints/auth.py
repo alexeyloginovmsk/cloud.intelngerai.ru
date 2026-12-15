@@ -9,7 +9,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from extensions import db
 from models import User, Organization, Membership, Invitation
 
-DUMMY = generate_password_hash(secrets.token_hex(32))
+DUMMY = generate_password_hash(secrets.token_hex(32), method="pbkdf2:sha256:1000000")
 def digest(code):
     return hashlib.sha256(code.encode()).hexdigest()
 
