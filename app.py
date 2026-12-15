@@ -9,6 +9,7 @@ from endpoints.auth import register_auth
 from endpoints.account import register_account
 from endpoints.brands import register_brands
 from endpoints.projects import register_projects
+from endpoints.studio import register_studio
 import models
 
 def create_app(config=None):
@@ -38,6 +39,7 @@ def create_app(config=None):
     register_account(app)
     register_brands(app)
     register_projects(app)
+    register_studio(app)
     return app
 
 app = create_app()
