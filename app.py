@@ -1,12 +1,12 @@
 import os
-from flask import Flask, render_template
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
+import secrets
+from pathlib import Path
+from flask import Flask
 from dotenv import load_dotenv
+from extensions import db, migrate
 from endpoints.health import register_health
-
-db = SQLAlchemy()
-migrate = Migrate()
+from endpoints.auth import register_auth
+import models
 
 def create_app(config=None):
     load_dotenv()
@@ -20,15 +20,18 @@ def create_app(config=None):
         AI_TIMEOUT=float(os.getenv("AI_TIMEOUT", "120")),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE","false").lower()=="true",
+        MAX_CONTENT_LENGTH=64*1024,
     )
     if config:
         app.config.update(config)
+    if not app.config["SECRET_KEY"]:
+        # Local development only; production must supply a shared secret.
+        app.config["SECRET_KEY"] = secrets.token_hex(32)
     db.init_app(app)
     migrate.init_app(app, db)
     register_health(app, db)
-    @app.get("/")
-    def index():
-        return render_template("index.html")
+    register_auth(app)
     return app
 
 app = create_app()
