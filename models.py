@@ -61,3 +61,21 @@ class Project(db.Model):
     status = db.Column(db.String(16), nullable=False, default="draft")
     updated_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
     __table_args__ = (CheckConstraint("status IN ('draft','active','review','done','archived')", name="ck_project_status"),)
+
+class StudioChat(db.Model):
+    __tablename__ = "studio_chats"
+    id = db.Column(db.Integer, primary_key=True)
+    organization_id = db.Column(db.Integer, db.ForeignKey("organizations.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    project_id = db.Column(db.Integer, db.ForeignKey("projects.id"), nullable=True)
+    brand_id = db.Column(db.Integer, db.ForeignKey("brandbooks.id"), nullable=True)
+    title = db.Column(db.String(120), nullable=False)
+    updated_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
+
+class StudioMessage(db.Model):
+    __tablename__ = "studio_messages"
+    id = db.Column(db.Integer, primary_key=True)
+    chat_id = db.Column(db.Integer, db.ForeignKey("studio_chats.id"), nullable=False, index=True)
+    role = db.Column(db.String(12), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    __table_args__ = (CheckConstraint("role IN ('user','assistant')", name="ck_studio_role"),)
