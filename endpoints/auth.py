@@ -7,7 +7,7 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 from extensions import db
-from models import User, Organization, Membership, Invitation
+from models import User, Organization, Membership, Invitation, Brandbook
 
 DUMMY = generate_password_hash(secrets.token_hex(32), method="pbkdf2:sha256:1000000")
 def digest(code):
@@ -41,7 +41,8 @@ def register_auth(app):
         if not m:
             return redirect("/login")
         return render_template("workspace.html", user=db.session.get(User,m.user_id),
-                               org=db.session.get(Organization,m.organization_id), membership=m)
+                               org=db.session.get(Organization,m.organization_id), membership=m,
+                               brand_count=Brandbook.query.filter(Brandbook.organization_id==m.organization_id, Brandbook.status!='archived').count())
 
     @app.route("/login", methods=["GET","POST"])
     def login():
