@@ -20,6 +20,16 @@ def test_account_lifecycle():
         b=io.BytesIO();Image.new("RGB",(30,40)).save(b,"PNG");b.seek(0)
         assert c.post("/account/avatar",data=dict(csrf="test",avatar=(b,"test.png"))).status_code==302
         assert c.get("/account/avatar").mimetype=="image/jpeg"
+        original=c.get("/account/avatar").data
+        invalid=c.post("/account/avatar",data=dict(csrf="test",avatar=(io.BytesIO(b"invalid"),"bad.jpg")))
+        assert invalid.status_code==303
+        assert c.get("/account/avatar").data==original
+        assert c.post("/account/avatar",data=dict(csrf="wrong",avatar=(io.BytesIO(b"invalid"),"bad.jpg"))).status_code==303
+        assert c.get("/account/avatar").data==original
+        assert c.post("/account/avatar",data=dict(csrf="test")).status_code==303
+        b=io.BytesIO();Image.new("RGB",(40,30),"red").save(b,"JPEG");b.seek(0)
+        assert c.post("/account/avatar",data=dict(csrf="test",avatar=(b,"new.jpg"))).status_code==302
+        assert c.get("/account/avatar").data!=original
         assert app.test_client().get("/account/avatar").status_code==403
         assert c.post("/account/avatar/delete",data=dict(csrf="test")).status_code==302
         assert c.get("/account/avatar").status_code==404
