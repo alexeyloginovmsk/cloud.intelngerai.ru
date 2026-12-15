@@ -26,23 +26,29 @@ def register_account(app):
     @app.post("/account/avatar")
     def avatar_upload():
         user = current()
+        def failed(message):
+            flash(message, "avatar_error")
+            return redirect("/#settings", code=303)
         file = request.files.get("avatar")
-        if not file:
-            abort(400)
+        if not file or not file.filename:
+            return failed("Выберите изображение.")
         try:
             raw = file.read(5*1024*1024+1)
             if len(raw)>5*1024*1024:
-                abort(413)
+                return failed("Размер фотографии превышает 5 МБ.")
             with Image.open(BytesIO(raw)) as im:
-                if im.format not in ("JPEG","PNG","WEBP") or im.width*im.height > 20000000:
-                    abort(400)
+                if im.format not in ("JPEG","PNG","WEBP"):
+                    return failed("Поддерживаются JPEG, PNG и WebP. Для HEIC экспортируйте фото в JPEG.")
+                if im.width*im.height > 40000000:
+                    return failed("Разрешение фотографии слишком большое (максимум 40 Мп).")
                 im = ImageOps.fit(ImageOps.exif_transpose(im).convert("RGB"), (256,256))
                 out = BytesIO()
                 im.save(out, format="JPEG", quality=88)
                 user.avatar = out.getvalue()
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError):
-            abort(400)
+            return failed("Не удалось прочитать изображение. Попробуйте экспортировать его в JPEG или PNG.")
         db.session.commit()
+        flash("Фото профиля обновлено.")
         return redirect("/#settings")
 
     @app.get("/account/avatar")
