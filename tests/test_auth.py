@@ -1,0 +1,50 @@
+import re
+import pytest
+from app import create_app
+from extensions import db
+from models import User, Membership
+@pytest.fixture
+def app():
+    app = create_app(dict(TESTING=True,SECRET_KEY="test-only",SQLALCHEMY_DATABASE_URI="sqlite:///:memory:"))
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+def csrf(client):
+    client.get("/register")
+    with client.session_transaction() as s:
+        return s["csrf"]
+def register(client,email,company="",code=""):
+    return client.post("/register",data=dict(csrf=csrf(client),name="Tester",email=email,password="long-test-password",company=company,code=code))
+def test_owner(app):
+    c=app.test_client()
+    assert register(c,"owner@example.com","Company").status_code==302
+    assert Membership.query.one().role=="owner"
+    assert User.query.one().password_hash!="long-test-password"
+    assert c.get("/").status_code==200
+def test_invitation_once(app):
+    owner=app.test_client()
+    register(owner,"owner@example.com","Company")
+    r=owner.post("/invitations",data=dict(csrf=csrf(owner),role="designer"))
+    assert r.status_code==201
+    code=re.search(rb"<code>([^<]+)</code>",r.data).group(1).decode()
+    member=app.test_client()
+    assert register(member,"member@example.com",code=code).status_code==302
+    assert Membership.query.filter_by(role="designer").count()==1
+    assert member.post("/invitations",data=dict(csrf=csrf(member),role="member")).status_code==403
+    assert register(app.test_client(),"other@example.com",code=code).status_code==200
+    assert User.query.count()==2
+def test_invalid_invitation(app):
+    c=app.test_client()
+    assert register(c,"bad@example.com",code="invalid").status_code==200
+    assert User.query.count()==0
+def test_csrf(app):
+    assert app.test_client().post("/register",data={}).status_code==400
+def test_login_logout(app):
+    c=app.test_client()
+    register(c,"owner@example.com","Company")
+    assert c.post("/logout",data=dict(csrf=csrf(c))).status_code==302
+    assert c.get("/").status_code==302
+    assert c.post("/login",data=dict(csrf=csrf(c),email="owner@example.com",password="long-test-password")).status_code==302
+    assert c.get("/").status_code==200
