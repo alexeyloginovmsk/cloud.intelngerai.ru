@@ -28,6 +28,9 @@ def register_auth(app):
             expected = session.get("csrf", "")
             supplied = request.form.get("csrf", "")
             if not expected or not secrets.compare_digest(expected, supplied):
+                if request.endpoint == "avatar_upload":
+                    flash("Сессия формы устарела. Обновите страницу и выберите фото снова.", "avatar_error")
+                    return redirect("/#settings", code=303)
                 abort(400)
 
     def membership():
