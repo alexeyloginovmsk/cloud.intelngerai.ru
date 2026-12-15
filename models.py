@@ -8,7 +8,7 @@ class User(db.Model):
     name = db.Column(db.String(120), nullable=False)
     password_hash = db.Column(db.String(512), nullable=False)
     def set_password(self, value):
-        self.password_hash = generate_password_hash(value)
+        self.password_hash = generate_password_hash(value, method="pbkdf2:sha256:1000000")
     def verify(self, value):
         return check_password_hash(self.password_hash, value)
 class Organization(db.Model):
