@@ -33,3 +33,20 @@ class Invitation(db.Model):
     expires_at = db.Column(db.DateTime, nullable=False)
     used = db.Column(db.Boolean, nullable=False, default=False)
     __table_args__ = (CheckConstraint("role IN ('admin','designer','member')"),)
+
+class Brandbook(db.Model):
+    __tablename__ = "brandbooks"
+    id = db.Column(db.Integer, primary_key=True)
+    organization_id = db.Column(db.Integer, db.ForeignKey("organizations.id"), nullable=False, index=True)
+    name = db.Column(db.String(120), nullable=False)
+    description = db.Column(db.String(1000), nullable=False, default="")
+    colors = db.Column(db.JSON, nullable=False, default=list)
+    typography = db.Column(db.String(1000), nullable=False, default="")
+    rules = db.Column(db.Text, nullable=False, default="")
+    tone = db.Column(db.String(1000), nullable=False, default="")
+    status = db.Column(db.String(16), nullable=False, default="draft")
+    updated_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
+    __table_args__ = (
+        db.UniqueConstraint("organization_id", "name", name="uq_brand_org_name"),
+        CheckConstraint("status IN ('draft','approved','archived')", name="ck_brand_status"),
+    )
