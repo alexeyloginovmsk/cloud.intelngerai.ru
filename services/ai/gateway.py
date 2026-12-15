@@ -1,3 +1,4 @@
+import json
 import httpx
 
 class LocalAI:
@@ -25,3 +26,27 @@ class LocalAI:
             })
             response.raise_for_status()
             return response.json()["choices"][0]["message"]["content"]
+
+    def stream(self, messages, max_tokens=1024):
+        if not 1 <= max_tokens <= 2048:
+            raise ValueError("Invalid token limit")
+        with httpx.Client(timeout=self.timeout, trust_env=False) as client:
+            with client.stream("POST", self.base_url + "/chat/completions", json={
+                "model": self.model, "messages": messages, "max_tokens": max_tokens,
+                "stream": True,
+            }) as response:
+                response.raise_for_status()
+                for line in response.iter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    payload = line[5:].strip()
+                    if payload == "[DONE]":
+                        return
+                    data = json.loads(payload)
+                    if data.get("error"):
+                        raise ValueError("AI stream error")
+                    choices = data.get("choices") or []
+                    if choices:
+                        token = choices[0].get("delta", {}).get("content")
+                        if isinstance(token, str) and token:
+                            yield token
