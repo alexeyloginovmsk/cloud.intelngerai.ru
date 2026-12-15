@@ -1,0 +1,83 @@
+from io import BytesIO
+from flask import request, session, abort, redirect, flash, send_file
+from PIL import Image, ImageOps, UnidentifiedImageError
+from extensions import db
+from models import User, Membership
+
+def register_account(app):
+    def current():
+        uid, oid = session.get("uid"), session.get("oid")
+        if not uid or not oid or not db.session.get(Membership, (uid, oid)):
+            abort(403)
+        return db.session.get(User, uid)
+
+    @app.post("/account/profile")
+    def profile():
+        user = current()
+        name = request.form.get("name", "").strip()
+        bio = request.form.get("bio", "").strip()
+        if not 1 <= len(name) <= 120 or len(bio) > 500:
+            abort(400)
+        user.name, user.bio = name, bio
+        db.session.commit()
+        flash("Профиль сохранён.")
+        return redirect("/#settings")
+
+    @app.post("/account/avatar")
+    def avatar_upload():
+        user = current()
+        file = request.files.get("avatar")
+        if not file:
+            abort(400)
+        try:
+            raw = file.read(5*1024*1024+1)
+            if len(raw)>5*1024*1024:
+                abort(413)
+            with Image.open(BytesIO(raw)) as im:
+                if im.format not in ("JPEG","PNG","WEBP") or im.width*im.height > 20000000:
+                    abort(400)
+                im = ImageOps.fit(ImageOps.exif_transpose(im).convert("RGB"), (256,256))
+                out = BytesIO()
+                im.save(out, format="JPEG", quality=88)
+                user.avatar = out.getvalue()
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError):
+            abort(400)
+        db.session.commit()
+        return redirect("/#settings")
+
+    @app.get("/account/avatar")
+    def avatar_read():
+        user = current()
+        if not user.avatar:
+            abort(404)
+        return send_file(BytesIO(user.avatar), mimetype="image/jpeg", max_age=0), 200, {"Cache-Control":"private, no-store"}
+
+    @app.post("/account/avatar/delete")
+    def avatar_delete():
+        user = current()
+        user.avatar = None
+        db.session.commit()
+        return redirect("/#settings")
+
+    @app.post("/account/theme")
+    def theme():
+        user = current()
+        value = request.form.get("theme")
+        if value not in ("light","dark","system"):
+            abort(400)
+        user.theme = value
+        db.session.commit()
+        return redirect("/#settings")
+
+    @app.post("/account/password")
+    def password():
+        user = current()
+        old = request.form.get("old","")
+        new = request.form.get("new","")
+        if len(old)>256 or not 12<=len(new)<=256 or not user.verify(old):
+            flash("Проверьте текущий пароль и длину нового пароля.")
+            return redirect("/#security")
+        user.set_password(new)
+        db.session.commit()
+        session.clear()
+        return redirect("/login")
