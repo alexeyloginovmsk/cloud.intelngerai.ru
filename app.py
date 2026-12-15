@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from extensions import db, migrate
 from endpoints.health import register_health
 from endpoints.auth import register_auth
+from endpoints.account import register_account
 import models
 
 def create_app(config=None):
@@ -21,7 +22,7 @@ def create_app(config=None):
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE","false").lower()=="true",
-        MAX_CONTENT_LENGTH=64*1024,
+        MAX_CONTENT_LENGTH=6*1024*1024,
     )
     if config:
         app.config.update(config)
@@ -32,6 +33,7 @@ def create_app(config=None):
     migrate.init_app(app, db)
     register_health(app, db)
     register_auth(app)
+    register_account(app)
     return app
 
 app = create_app()
