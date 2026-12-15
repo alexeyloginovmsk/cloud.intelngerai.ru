@@ -1,0 +1,32 @@
+from extensions import db
+from sqlalchemy import CheckConstraint
+from werkzeug.security import generate_password_hash, check_password_hash
+class User(db.Model):
+    __tablename__ = "users"
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    password_hash = db.Column(db.String(512), nullable=False)
+    def set_password(self, value):
+        self.password_hash = generate_password_hash(value)
+    def verify(self, value):
+        return check_password_hash(self.password_hash, value)
+class Organization(db.Model):
+    __tablename__ = "organizations"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+class Membership(db.Model):
+    __tablename__ = "memberships"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    organization_id = db.Column(db.Integer, db.ForeignKey("organizations.id"), primary_key=True)
+    role = db.Column(db.String(16), nullable=False)
+    __table_args__ = (CheckConstraint("role IN ('owner','admin','designer','member')"),)
+class Invitation(db.Model):
+    __tablename__ = "invitations"
+    id = db.Column(db.Integer, primary_key=True)
+    organization_id = db.Column(db.Integer, db.ForeignKey("organizations.id"), nullable=False)
+    digest = db.Column(db.String(64), unique=True, nullable=False)
+    role = db.Column(db.String(16), nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    used = db.Column(db.Boolean, nullable=False, default=False)
+    __table_args__ = (CheckConstraint("role IN ('admin','designer','member')"),)
