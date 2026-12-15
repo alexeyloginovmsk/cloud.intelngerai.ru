@@ -2,7 +2,16 @@ const dialog=document.querySelector('#settings');
 const openSettings=(tab='profile')=>{document.querySelectorAll('[data-settings-panel]').forEach(p=>p.hidden=p.dataset.settingsPanel!==tab);document.querySelectorAll('[data-settings-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.settingsTab===tab));if(!dialog.open)dialog.showModal();};
 document.querySelectorAll('[data-open-settings]').forEach(b=>b.addEventListener('click',()=>openSettings()));
 document.querySelectorAll('[data-settings-tab]').forEach(b=>b.addEventListener('click',()=>openSettings(b.dataset.settingsTab)));
-document.querySelector('#close-settings').addEventListener('click',()=>dialog.close());
+let closingTimer;
+function closeSettings(){
+    if(!dialog.open || dialog.classList.contains('closing'))return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){dialog.close();return;}
+    dialog.classList.add('closing');
+    closingTimer=window.setTimeout(()=>{if(dialog.open)dialog.close();},180);
+}
+document.querySelector('#close-settings').addEventListener('click',closeSettings);
+dialog.addEventListener('cancel',e=>{e.preventDefault();closeSettings();});
+dialog.addEventListener('close',()=>{window.clearTimeout(closingTimer);dialog.classList.remove('closing');});
 dialog.addEventListener('close',()=>{history.replaceState(null,'',location.pathname);});
 if(location.hash==='#settings'||location.hash==='#security')openSettings(location.hash==='#security'?'security':'profile');
 const nav=document.querySelector('.sidebar');
