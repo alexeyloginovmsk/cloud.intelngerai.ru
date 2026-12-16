@@ -93,3 +93,12 @@ class Asset(db.Model):
     size = db.Column(db.Integer, nullable=False)
     data = db.deferred(db.Column(db.LargeBinary, nullable=False))
     created_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
+
+
+class AssetVersion(db.Model):
+    __tablename__ = "asset_versions"
+    id = db.Column(db.Integer, primary_key=True)
+    asset_id = db.Column(db.Integer, db.ForeignKey("assets.id"), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    data = db.deferred(db.Column(db.LargeBinary, nullable=False))
+    created_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
