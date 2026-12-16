@@ -48,3 +48,23 @@ def test_login_logout(app):
     assert c.get("/").status_code==302
     assert c.post("/login",data=dict(csrf=csrf(c),email="owner@example.com",password="long-test-password")).status_code==302
     assert c.get("/").status_code==200
+
+
+def test_workspace_overview(app):
+    from models import Project, Brandbook
+    c = app.test_client()
+    assert c.get("/workspace/overview").status_code == 401
+    assert register(c, "overview@example.com", "Company A").status_code == 302
+    oid = Membership.query.one().organization_id
+    db.session.add(Project(organization_id=oid, name="Own project"))
+    db.session.add(Brandbook(organization_id=oid, name="Own brand"))
+    db.session.commit()
+    other = app.test_client()
+    assert register(other, "other@example.com", "Company B").status_code == 302
+    assert other.get("/workspace/overview").json == {"projects": [], "brand_count": 0}
+    response = c.get("/workspace/overview")
+    assert response.status_code == 200
+    assert response.json["brand_count"] == 1
+    assert response.json["projects"][0]["name"] == "Own project"
+    assert response.headers["Cache-Control"] == "no-store"
+    assert b"home-skeleton" in c.get("/").data
