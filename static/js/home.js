@@ -1,7 +1,10 @@
 (()=>{
 const input=document.querySelector('#home-idea'),form=document.querySelector('#home-prompt');
 document.querySelectorAll('[data-home-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.homePrompt;input.focus()}));
-form.addEventListener('submit',e=>{try{sessionStorage.setItem('intelenger-draft',input.value);e.preventDefault();location.assign(form.action)}catch{e.preventDefault();location.assign(form.action)}});
+const project=document.querySelector('#home-project'),brand=document.querySelector('#home-brand'),model=document.querySelector('#home-model');
+project.addEventListener('change',()=>{const id=project.selectedOptions[0]?.dataset.brand||'';if(id){brand.value=id;brand.disabled=true}else{brand.disabled=false}});
+form.addEventListener('submit',e=>{e.preventDefault();if(!input.value.trim())return;try{sessionStorage.setItem('intelenger-draft',JSON.stringify({prompt:input.value,project:project.value,brand:brand.value,provider:model.selectedOptions[0]?.dataset.provider||'local',model:model.value}));location.assign(form.action)}catch{alert('Не удалось сохранить черновик. Откройте AI Studio напрямую.')}});
+const invite=document.querySelector('#invite-dialog');document.querySelector('#invite-open')?.addEventListener('click',()=>invite.showModal());document.querySelector('#invite-close')?.addEventListener('click',()=>invite.close());
 const overview=document.querySelector('#home-overview'),list=document.querySelector('#home-project-list'),count=document.querySelector('#home-brand-count'),status=document.querySelector('#overview-status');
 const skeletons=[...overview.querySelectorAll('.home-skeleton')];
 function loading(on){overview.setAttribute('aria-busy',String(on));list.hidden=count.hidden=on;skeletons.forEach(x=>x.hidden=!on)}
