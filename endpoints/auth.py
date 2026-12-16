@@ -2,7 +2,7 @@ import hashlib
 import secrets
 import re
 from datetime import datetime, timedelta
-from flask import request, session, redirect, render_template, abort, flash
+from flask import request, session, redirect, render_template, abort, flash, jsonify
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -47,6 +47,15 @@ def register_auth(app):
                                org=db.session.get(Organization,m.organization_id), membership=m,
                                recent_projects=Project.query.filter(Project.organization_id==m.organization_id, Project.status!='archived').order_by(Project.updated_at.desc()).limit(5).all(),
                                brand_count=Brandbook.query.filter(Brandbook.organization_id==m.organization_id, Brandbook.status!='archived').count())
+
+    @app.get("/workspace/overview")
+    def workspace_overview():
+        m = membership()
+        if not m:
+            return jsonify(error="Unauthorized"), 401
+        projects = Project.query.filter(Project.organization_id==m.organization_id, Project.status!="archived").order_by(Project.updated_at.desc()).limit(5).all()
+        return jsonify(projects=[{"id": p.id, "name": p.name, "status": p.status} for p in projects],
+                       brand_count=Brandbook.query.filter(Brandbook.organization_id==m.organization_id, Brandbook.status!="archived").count()), 200, {"Cache-Control":"no-store"}
 
     @app.route("/login", methods=["GET","POST"])
     def login():
