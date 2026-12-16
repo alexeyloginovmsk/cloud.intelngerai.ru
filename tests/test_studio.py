@@ -90,3 +90,20 @@ def test_remote_provider(studio, monkeypatch):
     assert response.status_code == 200
     assert json.loads(response.data.splitlines()[-1])["done"]
     assert b"test-secret" not in client.get("/studio").data
+
+
+def test_chat_management(studio, monkeypatch):
+    client, _, _ = studio[0]
+    other = studio[1][0]
+    monkeypatch.setattr(LocalAI, "available", lambda self: True)
+    monkeypatch.setattr(LocalAI, "stream", lambda self, messages, max_tokens: iter(["Answer"]))
+    result = client.post("/studio/generate", data=dict(csrf="test", prompt="Hello"), buffered=True)
+    cid = json.loads(result.data.splitlines()[0])["chat_id"]
+    assert other.post(f"/studio/{cid}/rename", data=dict(csrf="test", title="Other")).status_code == 404
+    assert other.post(f"/studio/{cid}/delete", data=dict(csrf="test")).status_code == 404
+    assert client.post(f"/studio/{cid}/rename", data=dict(title="No CSRF")).status_code == 400
+    assert client.post(f"/studio/{cid}/rename", data=dict(csrf="test", title=" ")).status_code == 400
+    assert client.post(f"/studio/{cid}/rename", data=dict(csrf="test", title="Renamed")).json["title"] == "Renamed"
+    assert client.post(f"/studio/{cid}/delete", data=dict(csrf="test")).json["deleted"]
+    assert StudioChat.query.count() == 0
+    assert StudioMessage.query.count() == 0
