@@ -45,3 +45,60 @@ nav a,nav button,.primary,.secondary,.plain,.icon-button,.tile{transition:backgr
 
 /* Assets library */
 .asset-filters input,.asset-filters select{width:auto;min-width:140px;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--surface)}.asset-filters input{flex:1}.asset-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.asset-row:last-child{border-bottom:0}.asset-row form{margin:0}.asset-library h2{margin:0}.asset-library>.row{margin-bottom:12px}.asset-library .brand-row-text{min-width:0;overflow-wrap:anywhere}@media(max-width:850px){.asset-filters input,.asset-filters select{width:100%}.asset-row{gap:6px}}
+
+/* Workspace 4.0 — compact, flat product shell */
+:root{--bg:#f4f4f6;--surface:#fff;--line:#e7e7ea;--active:#eeebf7}
+:root[data-theme=dark]{--bg:#232326;--surface:#161618;--line:#303034;--active:#332a44}
+@media(prefers-color-scheme:dark){:root[data-theme=system]{--bg:#232326;--surface:#161618;--line:#303034;--active:#332a44}}
+body{background:var(--surface)}
+.shell{grid-template-columns:224px minmax(0,1fr)}
+.sidebar{padding:16px 12px;gap:14px}
+.sidebar-head .logo{font-size:22px;letter-spacing:-.06em}
+.sidebar .org{background:var(--bg);border:0;border-radius:8px;padding:10px;gap:8px}
+.sidebar .org>div{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.sidebar .org strong{font-size:12px}
+.sidebar .org-icon{width:32px;height:32px;border-radius:7px}
+.sidebar nav{gap:3px}
+.sidebar nav a,.sidebar nav button{min-height:38px;padding:8px 10px;border-radius:7px;font-size:13px;gap:10px}
+.sidebar nav .material-symbols-rounded{font-size:20px}
+.sidebar nav small{font-size:10px;padding:12px 10px 4px}
+.sidebar nav .active{font-weight:600;background:var(--active);color:var(--accent)}
+.sidebar .bottom{display:grid;gap:12px}
+.sidebar-footer{display:grid;gap:5px;padding:0 10px;font-size:11px;color:var(--muted)}
+.sidebar-footer button{font:inherit;text-align:left;background:none;border:0;color:inherit;padding:0;width:fit-content}
+.sidebar-footer button:hover{color:var(--accent)}
+.sidebar .profile{padding:7px 4px;gap:8px}
+.sidebar .profile strong{font-size:12px}
+.topbar{height:60px;padding:0 24px;gap:10px}
+.topbar .search{max-width:320px;padding:7px 10px;border-radius:7px}
+.topbar .avatar,.sidebar .avatar{width:30px;height:30px}
+.content{max-width:none;padding:26px 28px}
+.content h1{font-size:27px;line-height:1.25}
+.content h2{font-size:17px}
+.content .heading p{margin:7px 0 0}
+.primary,.secondary{padding:9px 13px;border-radius:7px}
+.content:not(.studio-content) .panel{border-radius:8px;padding:16px;box-shadow:none}
+.content:not(.studio-content) .brand-list{border:0;padding:0}
+.content:not(.studio-content) .brand-row{background:var(--bg);border:0;border-radius:7px;padding:8px 10px;margin-bottom:5px;min-height:44px}
+.content:not(.studio-content) .brand-row:hover,.content:not(.studio-content) .brand-row.current{background:var(--active)}
+.content:not(.studio-content) .brand-monogram{width:30px;height:30px;background:transparent}
+.content:not(.studio-content) .brand-layout{gap:22px}
+.content:not(.studio-content) .asset-row{background:var(--bg);border:0;border-radius:7px;margin:6px 0;padding:8px 12px}
+.creative-home{max-width:none;margin:0}
+.creative-studio{padding:20px;background:var(--bg);border:0;border-radius:10px;margin:24px 0}
+.creative-studio h2{font-size:25px;margin-bottom:12px}
+.studio-kicker{font-size:12px;margin-bottom:7px}
+.home-composer{border-radius:10px;padding:12px;gap:8px}
+.home-composer textarea{min-height:50px}
+.home-actions .secondary{border:0;background:var(--surface);padding:7px 10px}
+.home-overview{gap:24px}
+.home-projects,.home-brands{padding:0;border:0;background:transparent;min-height:0}
+.home-projects>.row,.home-brands>h2{margin-bottom:12px}
+.home-empty{background:var(--bg);padding:14px;border-radius:8px;min-height:110px}
+.home-count{font-size:34px;margin-top:8px}
+#home-brand-count{background:var(--bg);border-radius:8px;padding:12px 16px;margin-bottom:8px}
+#home-brand-count p{margin:3px 0}
+.home-team{padding:14px 0;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;margin-top:22px}
+.home-planned{margin-top:0;font-size:12px}
+@media(min-width:851px){.sidebar-collapsed .sidebar-footer{display:none}.shell.sidebar-collapsed{grid-template-columns:64px minmax(0,1fr)}}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{width:224px}.content{padding:18px 14px}.topbar{padding:0 12px}.topbar .profile>span:not(.avatar):not(.material-symbols-rounded){display:none}.home-overview{grid-template-columns:1fr}.creative-studio{padding:14px}.home-controls{gap:5px}.home-controls label{max-width:100%}}
