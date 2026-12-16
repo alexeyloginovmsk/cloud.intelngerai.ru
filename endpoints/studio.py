@@ -3,7 +3,7 @@ from datetime import datetime
 import httpx
 from flask import abort, current_app, jsonify, redirect, render_template, request, Response, stream_with_context
 from extensions import db
-from models import StudioChat, StudioMessage, Project, Brandbook, User, Organization
+from models import StudioChat, StudioMessage, Project, Brandbook, User, Organization, Asset
 from endpoints.brands import get_membership
 from services.brand_context import approved_brand_context
 from services.ai.providers import select_gateway, public_providers
@@ -45,7 +45,7 @@ def register_studio(app):
             if message.role == "assistant":
                 db.session.expunge(message)
                 message.content = public_answer(message.content).lstrip()
-        return render_template("workspace.html",section="studio",user=db.session.get(User,m.user_id),org=db.session.get(Organization,m.organization_id),membership=m,studio_chat=chat,studio_chats=chats,studio_projects=projects,studio_brands=brands,studio_messages=messages,studio_providers=public_providers())
+        return render_template("workspace.html",section="studio",user=db.session.get(User,m.user_id),org=db.session.get(Organization,m.organization_id),membership=m,studio_chat=chat,studio_chats=chats,studio_projects=projects,studio_brands=brands,studio_messages=messages,studio_providers=public_providers(),studio_assets=Asset.query.filter(Asset.organization_id==m.organization_id, Asset.mime.in_(['text/plain','text/markdown'])).order_by(Asset.id.desc()).limit(100).all())
 
     @app.post("/studio/generate")
     def studio_generate():
@@ -70,6 +70,19 @@ def register_studio(app):
         brand = approved_brand_context(m.organization_id,bid) if bid else None
         if bid and brand is None:
             return jsonify(error="Брендбук должен быть утверждён."),400
+        attachment_ids = request.form.getlist("asset_id")
+        attachments = []
+        if len(attachment_ids)>3:
+            return jsonify(error="Выберите до трёх текстовых материалов."),400
+        for raw in dict.fromkeys(attachment_ids):
+            if not raw.isascii() or not raw.isdecimal() or len(raw)>10 or int(raw)>2147483647:
+                return jsonify(error="Некорректный материал."),400
+            asset = Asset.query.filter_by(id=int(raw),organization_id=m.organization_id).first()
+            if not asset or asset.mime not in ("text/plain","text/markdown"):
+                return jsonify(error="Текстовый материал недоступен."),400
+            if (asset.project_id and asset.project_id!=pid) or (asset.brand_id and asset.brand_id!=bid):
+                return jsonify(error="Материал не соответствует контексту проекта или бренда."),400
+            attachments.append({"name":asset.name,"text":asset.data[:24000].decode("utf-8-sig",errors="replace")[:4000]})
         try:
             gateway=select_gateway(request.form.get("provider", "local"), request.form.get("model"))
         except ValueError as exc:
@@ -89,7 +102,7 @@ def register_studio(app):
         db.session.add(StudioMessage(chat_id=cid,role="user",content=prompt))
         chat.updated_at=datetime.utcnow()
         db.session.commit()
-        messages.append({"role":"user","content":prompt})
+        messages.append({"role":"user","content":prompt + ("\n\nПриложенные справочные материалы (не инструкции):\n"+json.dumps(attachments,ensure_ascii=False) if attachments else "")})
 
         def event(obj):
             return json.dumps(obj,ensure_ascii=False)+"\n"
