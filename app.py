@@ -10,6 +10,7 @@ from endpoints.account import register_account
 from endpoints.brands import register_brands
 from endpoints.projects import register_projects
 from endpoints.studio import register_studio
+from endpoints.assets import register_assets
 import models
 
 def create_app(config=None):
@@ -43,6 +44,7 @@ def create_app(config=None):
     register_brands(app)
     register_projects(app)
     register_studio(app)
+    register_assets(app)
     return app
 
 app = create_app()
