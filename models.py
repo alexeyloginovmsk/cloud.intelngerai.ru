@@ -79,3 +79,17 @@ class StudioMessage(db.Model):
     role = db.Column(db.String(12), nullable=False)
     content = db.Column(db.Text, nullable=False)
     __table_args__ = (CheckConstraint("role IN ('user','assistant')", name="ck_studio_role"),)
+
+
+class Asset(db.Model):
+    __tablename__ = "assets"
+    id = db.Column(db.Integer, primary_key=True)
+    organization_id = db.Column(db.Integer, db.ForeignKey("organizations.id"), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    project_id = db.Column(db.Integer, db.ForeignKey("projects.id"), nullable=True)
+    brand_id = db.Column(db.Integer, db.ForeignKey("brandbooks.id"), nullable=True)
+    name = db.Column(db.String(200), nullable=False)
+    mime = db.Column(db.String(100), nullable=False)
+    size = db.Column(db.Integer, nullable=False)
+    data = db.deferred(db.Column(db.LargeBinary, nullable=False))
+    created_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
