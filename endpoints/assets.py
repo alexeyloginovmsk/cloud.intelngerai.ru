@@ -1,10 +1,10 @@
 from io import BytesIO
 from pathlib import PurePath
-from flask import abort, flash, redirect, render_template, request, send_file, url_for
+from flask import abort, flash, redirect, render_template, request, send_file, url_for, jsonify
 from PIL import Image, UnidentifiedImageError
 from extensions import db
 from endpoints.brands import get_membership, EDITORS
-from models import Asset, Project, Brandbook, User, Organization
+from models import Asset, AssetVersion, Project, Brandbook, User, Organization, StudioChat
 
 MAX_SIZE = 5 * 1024 * 1024
 MIMES = {".txt": "text/plain", ".md": "text/markdown", ".svg": "image/svg+xml",
@@ -123,6 +123,66 @@ def register_assets(app):
     @app.post("/assets/<int:aid>/delete")
     def asset_delete(aid):
         a = find(membership(True), aid)
+        AssetVersion.query.filter_by(asset_id=a.id).delete(synchronize_session=False)
         db.session.delete(a)
         db.session.commit()
         return redirect(url_for("assets_index"), code=303)
+
+
+    @app.post("/assets/artifact")
+    def artifact_save():
+        m = membership(True)
+        try:
+            language = request.form.get("language", "")
+            if language not in ("svg", "html"):
+                raise ValueError("Недопустимый формат.")
+            title = request.form.get("title", "").strip()
+            if not title or len(title)>180 or any(ord(c)<32 or c in "/\\\x7f" for c in title):
+                raise ValueError("Введите корректное название.")
+            data = request.form.get("code", "").encode("utf-8")
+            if len(data)>256*1024:
+                raise ValueError("Артефакт должен быть не больше 256 КиБ.")
+            name = title if title.lower().endswith("."+language) else title+"."+language
+            mime = validate_file(name, data)
+            project = linked(Project, request.form.get("project_id",""), m)
+            if not project:
+                raise ValueError("Выберите проект.")
+            brand = linked(Brandbook, str(project.brand_id or ""), m)
+            raw = request.form.get("asset_id","")
+            if raw:
+                if not raw.isascii() or not raw.isdecimal() or len(raw)>10 or int(raw)>2147483647:
+                    raise ValueError("Некорректный материал.")
+                a = find(m,int(raw))
+                if a.project_id!=project.id or a.mime!=mime:
+                    raise ValueError("Проект или формат материала не совпадает.")
+                if a.user_id!=m.user_id and m.role not in ("owner","admin"):
+                    abort(403)
+                if AssetVersion.query.filter_by(asset_id=a.id).count()>=100:
+                    raise ValueError("Достигнут лимит версий. Создайте новый материал.")
+                if not AssetVersion.query.filter_by(asset_id=a.id).first():
+                    db.session.add(AssetVersion(asset_id=a.id,user_id=a.user_id,data=a.data))
+                a.data=data
+                a.size=len(data)
+            else:
+                a = Asset(organization_id=m.organization_id,user_id=m.user_id,project_id=project.id,
+                          brand_id=brand.id if brand else None,name=name,mime=mime,size=len(data),data=data)
+                db.session.add(a)
+                db.session.flush()
+            db.session.add(AssetVersion(asset_id=a.id,user_id=m.user_id,data=data))
+            db.session.commit()
+            return jsonify(id=a.id,name=a.name,versions_url=url_for("artifact_versions",aid=a.id))
+        except ValueError as exc:
+            db.session.rollback()
+            return jsonify(error=str(exc)),400
+
+    @app.get("/assets/<int:aid>/versions")
+    def artifact_versions(aid):
+        a = find(membership(),aid)
+        versions = AssetVersion.query.filter_by(asset_id=a.id).order_by(AssetVersion.id.desc()).limit(100).all()
+        return jsonify(versions=[{"id":v.id,"created_at":v.created_at.isoformat()+"Z"} for v in versions]),200,{"Cache-Control":"no-store"}
+
+    @app.get("/assets/<int:aid>/versions/<int:vid>")
+    def artifact_version(aid,vid):
+        a = find(membership(),aid)
+        v = AssetVersion.query.filter_by(id=vid,asset_id=a.id).first_or_404()
+        return jsonify(code=v.data.decode("utf-8"),language="svg" if a.mime=="image/svg+xml" else "html"),200,{"Cache-Control":"no-store"}
