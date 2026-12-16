@@ -1,5 +1,6 @@
 (()=>{const form=document.querySelector('#studio-form');if(!form)return;
 const prompt=document.querySelector('#studio-prompt'),messages=document.querySelector('#studio-messages'),send=document.querySelector('#studio-send'),stop=document.querySelector('#studio-stop'),error=document.querySelector('#studio-error'),brand=document.querySelector('#studio-brand'),project=document.querySelector('#studio-project');let controller=null;
+try{const draft=sessionStorage.getItem('intelenger-draft');if(draft&&!form.elements.chat_id.value){prompt.value=draft;sessionStorage.removeItem('intelenger-draft');prompt.focus();}}catch{}
 function context(){document.querySelectorAll('[data-brand-info]').forEach(x=>x.hidden=x.dataset.brandInfo!==brand.value);}
 project.addEventListener('change',()=>{const id=project.selectedOptions[0]?.dataset.brand;if(id)brand.value=id;context();});brand.addEventListener('change',context);context();
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{prompt.value=b.dataset.prompt;prompt.focus();}));
