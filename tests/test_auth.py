@@ -68,3 +68,14 @@ def test_workspace_overview(app):
     assert response.json["projects"][0]["name"] == "Own project"
     assert response.headers["Cache-Control"] == "no-store"
     assert b"home-skeleton" in c.get("/").data
+
+
+def test_about_page(app):
+    c = app.test_client()
+    assert c.get("/about").status_code == 302
+    assert register(c, "about@example.com", "Company").status_code == 302
+    response = c.get("/about")
+    assert response.status_code == 200
+    assert b"Creative Workspace" in response.data
+    assert b"Artifacts 2.0" in response.data
+    assert b"js/home.js" not in response.data
