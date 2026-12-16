@@ -51,3 +51,29 @@ def test_invalid_files(clients):
     upload(owner,"bad.pdf",b"not a pdf")
     assert Asset.query.count() == 0
     assert owner.post("/assets/upload",data={"file":(BytesIO(b"data"),"a.txt")}).status_code == 400
+
+
+def test_artifact_versions(clients):
+    from models import Project, AssetVersion
+    owner, other, member = clients
+    org = Organization.query.filter_by(name="Org 0").one()
+    project = Project(organization_id=org.id,name="Design")
+    db.session.add(project)
+    db.session.commit()
+    payload = dict(csrf="test",language="svg",title="Banner",project_id=str(project.id),code="<svg>First</svg>")
+    assert other.post("/assets/artifact",data=payload).status_code == 400
+    assert member.post("/assets/artifact",data=payload).status_code == 403
+    response = owner.post("/assets/artifact",data=payload)
+    assert response.status_code == 200
+    aid = response.json["id"]
+    payload.update(asset_id=str(aid),code="<svg>Second</svg>")
+    assert owner.post("/assets/artifact",data=payload).status_code == 200
+    versions = owner.get(f"/assets/{aid}/versions").json["versions"]
+    assert len(versions) == 2
+    vid = versions[-1]["id"]
+    assert owner.get(f"/assets/{aid}/versions/{vid}").json["code"] == "<svg>First</svg>"
+    assert other.get(f"/assets/{aid}/versions").status_code == 404
+    assert other.get(f"/assets/{aid}/versions/{vid}").status_code == 404
+    assert owner.get(f"/assets/{aid}/download").data == b"<svg>Second</svg>"
+    assert owner.post(f"/assets/{aid}/delete",data={"csrf":"test"}).status_code == 303
+    assert AssetVersion.query.count() == 0
