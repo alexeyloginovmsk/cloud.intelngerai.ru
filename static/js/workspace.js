@@ -19,3 +19,6 @@ document.querySelector('#menu-toggle').addEventListener('click',()=>nav.classLis
 const search=document.querySelector('#search');
 search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();document.querySelectorAll('[data-searchable]').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();search.focus();}});
+
+const collapse=document.querySelector('#sidebar-collapse'),shell=document.querySelector('.shell');
+if(collapse&&shell){const applyCollapsed=value=>{shell.classList.toggle('sidebar-collapsed',value);collapse.setAttribute('aria-expanded',String(!value));collapse.setAttribute('aria-label',value?'Развернуть боковую панель':'Свернуть боковую панель');};nav.querySelectorAll('nav a,nav button').forEach(el=>{const label=el.querySelector('span:not(.material-symbols-rounded)');if(label){el.setAttribute('aria-label',label.textContent.trim());el.title=label.textContent.trim()}});try{applyCollapsed(localStorage.getItem('intelenger-sidebar')==='collapsed')}catch{}collapse.addEventListener('click',()=>{const value=!shell.classList.contains('sidebar-collapsed');applyCollapsed(value);try{localStorage.setItem('intelenger-sidebar',value?'collapsed':'expanded')}catch{}})}
