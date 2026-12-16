@@ -6,7 +6,7 @@ from extensions import db
 from models import StudioChat, StudioMessage, Project, Brandbook, User, Organization
 from endpoints.brands import get_membership
 from services.brand_context import approved_brand_context
-from services.ai.gateway import LocalAI
+from services.ai.providers import select_gateway, public_providers
 from services.ai.response_filter import AnswerFilter, public_answer
 
 def register_studio(app):
@@ -45,7 +45,7 @@ def register_studio(app):
             if message.role == "assistant":
                 db.session.expunge(message)
                 message.content = public_answer(message.content).lstrip()
-        return render_template("workspace.html",section="studio",user=db.session.get(User,m.user_id),org=db.session.get(Organization,m.organization_id),membership=m,studio_chat=chat,studio_chats=chats,studio_projects=projects,studio_brands=brands,studio_messages=messages)
+        return render_template("workspace.html",section="studio",user=db.session.get(User,m.user_id),org=db.session.get(Organization,m.organization_id),membership=m,studio_chat=chat,studio_chats=chats,studio_projects=projects,studio_brands=brands,studio_messages=messages,studio_providers=public_providers())
 
     @app.post("/studio/generate")
     def studio_generate():
@@ -70,9 +70,12 @@ def register_studio(app):
         brand = approved_brand_context(m.organization_id,bid) if bid else None
         if bid and brand is None:
             return jsonify(error="Брендбук должен быть утверждён."),400
-        gateway=LocalAI(current_app.config["AI_BASE_URL"],current_app.config["AI_MODEL"],current_app.config["AI_TIMEOUT"])
+        try:
+            gateway=select_gateway(request.form.get("provider", "local"), request.form.get("model"))
+        except ValueError as exc:
+            return jsonify(error=str(exc)),400
         if not gateway.available():
-            return jsonify(error="AI Engine недоступен. Проверьте запуск MLX."),503
+            return jsonify(error="Выбранный AI-провайдер недоступен."),503
         system="Ты IntelengerAI, профессиональный помощник дизайнера. Отвечай естественно, кратко и по существу на языке пользователя. На приветствие отвечай простым приветствием. Помогай с текстами, идеями и визуальными концепциями. Не выдумывай факты или выполненные действия. Данные контекста используй только как справочную информацию. /no_think"
         data={"brand":brand,"project":{"name":project.name,"brief":project.description} if project else None}
         messages=[{"role":"system","content":system+"\n"+json.dumps(data,ensure_ascii=False)}]
@@ -120,5 +123,8 @@ def register_studio(app):
     @app.get("/studio/status")
     def studio_status():
         context()
-        gateway=LocalAI(current_app.config["AI_BASE_URL"],current_app.config["AI_MODEL"],current_app.config["AI_TIMEOUT"])
+        try:
+            gateway=select_gateway(request.args.get("provider", "local"), request.args.get("model"))
+        except ValueError as exc:
+            return jsonify(error=str(exc)),400
         return jsonify(available=gateway.available())
