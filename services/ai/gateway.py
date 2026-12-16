@@ -2,14 +2,15 @@ import json
 import httpx
 
 class LocalAI:
-    def __init__(self, base_url, model, timeout=120):
+    def __init__(self, base_url, model, timeout=120, api_key=None):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout = timeout
+        self.headers = {"Authorization": "Bearer " + api_key} if api_key else {}
 
     def available(self):
         try:
-            with httpx.Client(timeout=3, trust_env=False) as client:
+            with httpx.Client(timeout=3, trust_env=False, headers=self.headers) as client:
                 response = client.get(self.base_url + "/models")
                 response.raise_for_status()
                 return any(item.get("id") == self.model for item in response.json().get("data", []))
@@ -19,7 +20,7 @@ class LocalAI:
     def complete(self, messages, max_tokens=1024):
         if not 1 <= max_tokens <= 2048:
             raise ValueError("Invalid token limit")
-        with httpx.Client(timeout=self.timeout, trust_env=False) as client:
+        with httpx.Client(timeout=self.timeout, trust_env=False, headers=self.headers) as client:
             response = client.post(self.base_url + "/chat/completions", json={
                 "model": self.model, "messages": messages, "max_tokens": max_tokens,
                 "stream": False,
@@ -30,7 +31,7 @@ class LocalAI:
     def stream(self, messages, max_tokens=1024):
         if not 1 <= max_tokens <= 2048:
             raise ValueError("Invalid token limit")
-        with httpx.Client(timeout=self.timeout, trust_env=False) as client:
+        with httpx.Client(timeout=self.timeout, trust_env=False, headers=self.headers) as client:
             with client.stream("POST", self.base_url + "/chat/completions", json={
                 "model": self.model, "messages": messages, "max_tokens": max_tokens,
                 "stream": True,
