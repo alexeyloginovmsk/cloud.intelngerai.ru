@@ -22,3 +22,6 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){
 
 const collapse=document.querySelector('#sidebar-collapse'),shell=document.querySelector('.shell');
 if(collapse&&shell){const applyCollapsed=value=>{shell.classList.toggle('sidebar-collapsed',value);collapse.setAttribute('aria-expanded',String(!value));collapse.setAttribute('aria-label',value?'Развернуть боковую панель':'Свернуть боковую панель');};nav.querySelectorAll('nav a,nav button').forEach(el=>{const label=el.querySelector('span:not(.material-symbols-rounded)');if(label){el.setAttribute('aria-label',label.textContent.trim());el.title=label.textContent.trim()}});try{applyCollapsed(localStorage.getItem('intelenger-sidebar')==='collapsed')}catch{}collapse.addEventListener('click',()=>{const value=!shell.classList.contains('sidebar-collapsed');applyCollapsed(value);try{localStorage.setItem('intelenger-sidebar',value?'collapsed':'expanded')}catch{}})}
+
+// Restore saved layout before enabling transitions to avoid a startup slide.
+requestAnimationFrame(()=>{shell?.classList.add('motion-ready')});
