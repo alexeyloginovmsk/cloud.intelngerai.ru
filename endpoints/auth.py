@@ -52,6 +52,16 @@ def register_auth(app):
                                recent_projects=Project.query.filter(Project.organization_id==m.organization_id, Project.status!='archived').order_by(Project.updated_at.desc()).limit(5).all(),
                                brand_count=Brandbook.query.filter(Brandbook.organization_id==m.organization_id, Brandbook.status!='archived').count())
 
+    @app.get("/about")
+    def about_index():
+        m = membership()
+        if not m:
+            return redirect("/login")
+        return render_template("workspace.html", section="about",
+                               user=db.session.get(User,m.user_id),
+                               org=db.session.get(Organization,m.organization_id),
+                               membership=m, about_year=datetime.utcnow().year)
+
     @app.get("/workspace/overview")
     def workspace_overview():
         m = membership()
