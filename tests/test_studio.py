@@ -61,3 +61,32 @@ def test_studio_offline(studio,monkeypatch):
     monkeypatch.setattr(LocalAI,"available",lambda self:False)
     assert client.post("/studio/generate",data=dict(csrf="test",prompt="test")).status_code==503
     assert StudioChat.query.count()==0
+
+
+def test_provider_allowlist(studio):
+    client, _, _ = studio[0]
+    for fields in ({"provider": "unknown"}, {"provider": "local", "model": "unlisted"}):
+        assert client.post("/studio/generate", data=dict(csrf="test", prompt="test", **fields)).status_code == 400
+        assert client.get("/studio/status", query_string=fields).status_code == 400
+    assert StudioChat.query.count() == 0
+
+def test_remote_provider(studio, monkeypatch):
+    from flask import current_app
+    from services.ai.providers import select_gateway, public_providers
+    current_app.config.update(AI_REMOTE_BASE_URL="https://example.com/v1",
+                              AI_REMOTE_API_KEY="test-secret", AI_REMOTE_MODELS="model-a, model-b")
+    gateway = select_gateway("remote", "model-b")
+    assert gateway.model == "model-b"
+    assert gateway.headers["Authorization"] == "Bearer test-secret"
+    assert "test-secret" not in json.dumps(public_providers())
+    monkeypatch.setattr(LocalAI, "available", lambda self: True)
+    def stream(self, messages, max_tokens):
+        assert self.model == "model-b"
+        yield "Answer"
+    monkeypatch.setattr(LocalAI, "stream", stream)
+    client, _, _ = studio[0]
+    response = client.post("/studio/generate", data=dict(csrf="test", prompt="test",
+                           provider="remote", model="model-b"), buffered=True)
+    assert response.status_code == 200
+    assert json.loads(response.data.splitlines()[-1])["done"]
+    assert b"test-secret" not in client.get("/studio").data
