@@ -12,4 +12,4 @@ if ! curl -fsS http://127.0.0.1:8080/v1/models >/dev/null 2>&1; then
   mlx_lm.server --model Qwen/Qwen3-4B-MLX-4bit --host 127.0.0.1 --port 8080 &
   ai_pid=$!
 fi
-python -m flask --app app run --port 8001
+python -m flask --app app run --port "${PORT:-8001}"
