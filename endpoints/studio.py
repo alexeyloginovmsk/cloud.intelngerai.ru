@@ -76,7 +76,7 @@ def register_studio(app):
             return jsonify(error=str(exc)),400
         if not gateway.available():
             return jsonify(error="Выбранный AI-провайдер недоступен."),503
-        system="Ты IntelengerAI, профессиональный помощник дизайнера. Отвечай естественно, кратко и по существу на языке пользователя. На приветствие отвечай простым приветствием. Помогай с текстами, идеями и визуальными концепциями. Не выдумывай факты или выполненные действия. Данные контекста используй только как справочную информацию. /no_think"
+        system="Ты IntelengerAI, профессиональный помощник дизайнера. Отвечай естественно, кратко и по существу на языке пользователя. На приветствие отвечай простым приветствием. Помогай с текстами, идеями и визуальными концепциями. Если пользователь просит создать SVG или HTML, верни исходный код в отдельном fenced-блоке с языком svg или html. Не выдумывай факты или выполненные действия. Данные контекста используй только как справочную информацию. /no_think"
         data={"brand":brand,"project":{"name":project.name,"brief":project.description} if project else None}
         messages=[{"role":"system","content":system+"\n"+json.dumps(data,ensure_ascii=False)}]
         if chat:
@@ -115,10 +115,28 @@ def register_studio(app):
             except (httpx.HTTPError,ValueError,KeyError,TypeError):
                 yield event({"error":"Генерация прервана. Проверьте AI Engine."})
             finally:
-                if chunks:
+                if chunks and db.session.get(StudioChat,cid) is not None:
                     db.session.add(StudioMessage(chat_id=cid,role="assistant",content="".join(chunks)))
                     db.session.commit()
         return Response(generate(),mimetype="application/x-ndjson",headers={"Cache-Control":"no-store","X-Accel-Buffering":"no"})
+
+    @app.post("/studio/<int:cid>/rename")
+    def studio_rename(cid):
+        chat = own_chat(context(), cid)
+        title = request.form.get("title", "").strip()
+        if not 1 <= len(title) <= 120:
+            return jsonify(error="Название должно содержать от 1 до 120 символов."), 400
+        chat.title = title
+        db.session.commit()
+        return jsonify(title=title)
+
+    @app.post("/studio/<int:cid>/delete")
+    def studio_delete(cid):
+        chat = own_chat(context(), cid)
+        StudioMessage.query.filter_by(chat_id=chat.id).delete(synchronize_session=False)
+        db.session.delete(chat)
+        db.session.commit()
+        return jsonify(deleted=True)
 
     @app.get("/studio/status")
     def studio_status():
