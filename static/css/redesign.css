@@ -333,3 +333,22 @@ kbd {font:11px system-ui,sans-serif;white-space:nowrap;color:var(--muted);backgr
 }
 
 .dialog-notice {color:var(--danger);font-size:13px}
+
+/* Compact home: keep work and overview context in independent columns. */
+.compact-overview .overview-heading {justify-content:space-between}
+.compact-overview .overview-heading-actions {gap:8px}
+.compact-overview .overview-subtitle {color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+.compact-overview .overview-heading-actions>a {min-height:44px}
+.compact-overview .overview-new-project .ui-icon {width:17px;height:17px}
+.compact-overview .overview-main,.compact-overview .overview-aside {display:grid;align-content:start}
+.compact-overview .overview-main>*,.compact-overview .overview-aside>section {grid-area:auto;align-self:start}
+.compact-overview .overview-brand {display:grid;gap:10px}
+.compact-overview .overview-brand h2,.compact-overview .overview-brand p {margin:0}
+.compact-overview .overview-brand-name {overflow-wrap:anywhere}
+.compact-overview .overview-model {min-height:44px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:var(--muted)}
+.compact-overview .overview-model>span {display:flex;align-items:center;gap:6px}
+.compact-overview .overview-model:hover {color:var(--text)}
+.compact-overview .overview-model [data-state=online] [data-connection-label] {color:var(--success)}
+@media(max-width:600px){
+  .compact-overview .overview-heading-actions>a {flex:1}
+}
