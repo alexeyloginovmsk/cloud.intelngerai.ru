@@ -8,9 +8,9 @@
   <div class="overview-grid">
     <div class="overview-main">
       <section class="launch">
-        <div class="sheets" aria-hidden="true"><span>{{org.name[:2]|upper}}</span></div>
-        <h2>Создайте дизайн<br>по вашему брендбуку</h2>
-        <p>Подготовьте текст, идею или макет в AI Studio.</p>
+        <div class="sheets" aria-hidden="true"><span>{{org_mark(org.name)}}</span></div>
+        <h2>Дизайн в стиле<br>вашего бренда</h2>
+        <p>От идеи до текста и макета в AI Studio.</p>
         <a class="overview-primary" href="{{url_for('studio_index')}}">Открыть AI Studio {{ui('arrow')}}</a>
       </section>
       <div class="summary-links">
@@ -18,15 +18,15 @@
           <small>{{home_brand.name if home_brand else 'Выбрать брендбук'}}</small>
           {% if home_brand and home_brand.colors %}<span class="brand-palette">{% for color in home_brand.colors[:6] %}<span style="background-color:{{color}}" title="{{color}}"></span>{% endfor %}</span>{% endif %}
         </a>
-        <a href="{{url_for('projects_index')}}">{{ui('folder')}} Проекты<small>{{'Открыть все' if recent_projects else 'Пока нет проектов'}}</small></a>
-        <a href="{{url_for('integrations_index')}}">{{ui('chip')}} Модели ИИ
+        <a href="{{url_for('projects_index')}}">{{ui('folder')}} Проекты<small>{{'Открыть все' if recent_projects else 'Перейти к проектам'}}</small></a>
+        <a href="{{url_for('integrations_index')}}">{{ui('chip')}} Модель ИИ
           {% if home_providers %}{% set p=home_providers[0] %}
           <small class="connection-status" data-connection data-provider="{{p.id}}" data-model="{{p.models[0]}}" title="{{p.models[0]}}"><span class="connection-dot"></span><span data-connection-label>Проверяем…</span></small>
           {% else %}<small>Не настроены</small>{% endif %}
         </a>
       </div>
       <section class="overview-section" aria-labelledby="projects-heading">
-        <div class="section-title"><h2 id="projects-heading">Недавние проекты</h2><a class="overview-link" href="{{url_for('projects_index')}}">Все проекты {{ui('arrow')}}</a></div>
+        <div class="section-title"><h2 id="projects-heading">Недавние проекты</h2>{% if recent_projects %}<a class="overview-link" href="{{url_for('projects_index')}}">Все проекты {{ui('arrow')}}</a>{% endif %}</div>
         <div class="overview-list">
           {% for project in recent_projects %}
           <a class="overview-project" href="{{url_for('project_detail',pid=project.id)}}">
@@ -37,12 +37,12 @@
             <span class="project-status">{{statuses.get(project.status,project.status)}}</span>{{ui('chevron','subtle')}}
           </a>
           {% else %}
-          <div class="overview-empty">{{ui('folder')}}<div><strong>Пока нет проектов</strong><small>{{'Создайте первый проект для вашей команды.' if editor else 'Здесь появятся проекты организации.'}}</small></div>{% if editor %}<a class="overview-link" href="{{url_for('project_new')}}">Создать {{ui('arrow')}}</a>{% endif %}</div>
+          <div class="overview-empty">{{ui('folder')}}<div><strong>{{'Создайте первый проект' if editor else 'Проектов пока нет'}}</strong><small>{{'Соберите макеты и файлы команды в одном месте.' if editor else 'Здесь появятся проекты организации.'}}</small></div>{% if editor %}<a class="overview-link" href="{{url_for('project_new')}}">Создать {{ui('arrow')}}</a>{% endif %}</div>
           {% endfor %}
         </div>
       </section>
       <section class="overview-section materials" aria-labelledby="materials-heading">
-        <div class="section-title"><h2 id="materials-heading">Недавние материалы</h2><a class="overview-link" href="{{url_for('assets_index')}}">Все материалы {{ui('arrow')}}</a></div>
+        <div class="section-title"><h2 id="materials-heading">Недавние материалы</h2>{% if recent_assets %}<a class="overview-link" href="{{url_for('assets_index')}}">Все материалы {{ui('arrow')}}</a>{% endif %}</div>
         {% if recent_assets %}
         <div class="material-table" role="table" aria-label="Недавние материалы">
           <div class="material-header" role="row"><span role="columnheader">Название</span><span role="columnheader">Размер</span><span role="columnheader">Добавлен</span><span role="columnheader" aria-label="Действия"></span></div>
@@ -55,7 +55,7 @@
           </div>{% endfor %}
         </div>
         {% else %}
-        <div class="overview-empty">{{ui('file')}}<div><strong>Материалов пока нет</strong><small>{{'Загружайте исходники и сохраняйте результаты.' if editor else 'Материалы команды будут доступны здесь.'}}</small></div><a class="overview-link" href="{{url_for('assets_index')}}">Открыть {{ui('arrow')}}</a></div>
+        <div class="overview-empty">{{ui('file')}}<div><strong>Материалов пока нет</strong><small>{{'Здесь можно хранить исходники и готовые работы.' if editor else 'Материалы команды будут доступны здесь.'}}</small></div><a class="overview-link" href="{{url_for('assets_index')}}">Открыть {{ui('arrow')}}</a></div>
         {% endif %}
       </section>
     </div>
@@ -64,9 +64,8 @@
         <div class="section-title"><h2 id="actions-heading">Быстрые действия</h2></div>
         <div class="overview-action-list">
           {% if editor %}<a href="{{url_for('project_new')}}">{{ui('plus')}} <span>Новый проект</span>{{ui('chevron','subtle')}}</a>{% endif %}
-          <a href="{{url_for('studio_index')}}">{{ui('studio')}} <span>AI Studio</span>{{ui('chevron','subtle')}}</a>
           <a href="{{url_for('brands_index')}}">{{ui('book')}} <span>Брендбуки</span>{{ui('chevron','subtle')}}</a>
-          {% if editor %}<a href="{{url_for('assets_index')}}">{{ui('plus')}} <span>Добавить материал</span>{{ui('chevron','subtle')}}</a>{% endif %}
+          {% if editor %}<a href="{{url_for('assets_index')}}">{{ui('layers')}} <span>Добавить материал</span>{{ui('chevron','subtle')}}</a>{% endif %}
           {% if admin %}<a href="#invites" data-open-settings="invites">{{ui('users')}} <span>Пригласить участника</span>{{ui('chevron','subtle')}}</a>{% else %}<a href="{{url_for('team_index')}}">{{ui('users')}} <span>Открыть команду</span>{{ui('chevron','subtle')}}</a>{% endif %}
         </div>
       </section>

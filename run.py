@@ -14,7 +14,7 @@ def main():
     mode = os.getenv("AI_MODE", "both")
     env = os.getenv("APP_ENV","development")
     host = os.getenv("HOST", "127.0.0.1")
-    port = os.getenv("PORT", "8001")
+    port = os.getenv("PORT", "8001" if env == "production" else "8002")
     ai = server = None
 
     def stop(signum, frame):

@@ -17,6 +17,10 @@
 <body>
 {% from 'ui_icons.html' import ui %}
 {% macro icon(name) %}<span class="material-symbols-rounded" aria-hidden="true">{{name}}</span>{% endmacro %}
+{% macro org_mark(name) -%}
+  {%- set number = name.split('№',1)[-1].strip().split()|first|default('') -%}
+  {{- number if '№' in name and number.isdigit() and number|length <= 4 else name[:2]|upper -}}
+{%- endmacro %}
 {% macro avatar(large=false) %}{% if user.avatar %}<img class="avatar {{'large-avatar' if large else ''}}" src="/account/avatar" alt="Аватар">{% else %}<span class="avatar {{'large-avatar' if large else ''}}">{{user.name.split()[:2]|map('first')|join|upper}}</span>{% endif %}{% endmacro %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{csrf_token()}}">{% endmacro %}
 {% set role_names={'owner':'Владелец','admin':'Администратор','designer':'Дизайнер','member':'Участник'} %}
@@ -27,7 +31,7 @@
   <aside class="sidebar app-sidebar" id="app-sidebar">
     <div class="sidebar-head"><a href="{{url_for('index')}}" class="logo">intelengerAI<span>.</span></a><button type="button" class="icon-button" id="sidebar-collapse" aria-label="Свернуть боковую панель" aria-expanded="true">{{ui('collapse')}}</button><button type="button" class="icon-button sidebar-mobile-close mobile" id="menu-close" aria-label="Закрыть меню">{{ui('close')}}</button></div>
     <button class="org org-switch" type="button" id="org-switcher-open" aria-label="Переключить организацию: {{org.name}}" aria-haspopup="dialog" aria-expanded="false">
-      <span class="org-icon">{{org.name[:2]|upper}}</span><span class="org-switch-label"><strong>{{org.name}}</strong><small>{{'Lite' if org.edition=='lite' else 'Полная версия'}}</small></span>{{ui('down','org-chevron')}}
+      <span class="org-icon">{{org_mark(org.name)}}</span><span class="org-switch-label"><strong>{{org.name}}</strong><small>{{'Lite' if org.edition=='lite' else 'Полная версия'}}</small></span>{{ui('down','org-chevron')}}
     </button>
     <nav class="app-nav" aria-label="Навигация">
       <small>Рабочее пространство</small>
@@ -61,7 +65,7 @@
   {% for company,role in workspace_organizations() %}
     <form method="post" action="{{url_for('organization_switch')}}" data-organization-form>{{csrf()}}<input type="hidden" name="organization_id" value="{{company.id}}">
     <button type="submit" class="org-option {{'org-current' if org.id==company.id else ''}}" {% if org.id==company.id %}disabled aria-current="true"{% endif %}>
-      <span class="org-icon">{{company.name[:2]|upper}}</span><span class="org-switch-label"><strong>{{company.name}}</strong><small>{{'Lite' if company.edition=='lite' else 'Полная версия'}} · {{role_names.get(role,role)}}</small></span>{% if org.id==company.id %}{{ui('check')}}{% else %}{{ui('chevron')}}{% endif %}
+      <span class="org-icon">{{org_mark(company.name)}}</span><span class="org-switch-label"><strong>{{company.name}}</strong><small>{{'Lite' if company.edition=='lite' else 'Полная версия'}} · {{role_names.get(role,role)}}</small></span>{% if org.id==company.id %}{{ui('check')}}{% else %}{{ui('chevron')}}{% endif %}
     </button></form>
   {% endfor %}
   </div>
@@ -92,7 +96,7 @@
 <section data-settings-panel="appearance" hidden><h2>Внешний вид</h2><form method="post" action="/account/theme" class="fields">{{csrf()}}<label>Тема<select name="theme">{% for value,label in [('system','Системная'),('light','Светлая'),('dark','Тёмная')] %}<option value="{{value}}" {% if user.theme==value %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label><div><button class="primary">Сохранить</button></div></form></section>
 <section data-settings-panel="organization" hidden>
 <h2>Организация</h2>
-<button class="company-card" id="settings-switch" type="button"><span class="org-icon">{{org.name[:2]|upper}}</span>
+<button class="company-card" id="settings-switch" type="button"><span class="org-icon">{{org_mark(org.name)}}</span>
 <span><strong>{{org.name}}</strong><small>{{role_names.get(membership.role,membership.role)}} · {{'Lite' if org.edition=='lite' else 'Полная версия'}}</small></span>{{ui('down')}}</button>
 {% if membership.role=='owner' %}<div data-load-team="edition"></div>{% endif %}
 </section>
