@@ -46,13 +46,13 @@ def consume_limit(scope, identity, maximum, seconds=60):
     stmt = insert(RequestLimit).values(key=key, window=bucket, attempts=1)
     stmt = stmt.on_conflict_do_update(index_elements=["key"],
         set_={"attempts": RequestLimit.attempts + 1},
-        where=RequestLimit.attempts < maximum)
-    result = db.session.execute(stmt)
+        where=RequestLimit.attempts < maximum).returning(RequestLimit.attempts)
+    allowed = db.session.execute(stmt).scalar_one_or_none()
     # Keep counters bounded without making every request scan the table.
     if now % 60 == 0:
         db.session.execute(delete(RequestLimit).where(RequestLimit.window < now - 86400))
     db.session.commit()
-    return result.rowcount == 1
+    return allowed is not None
 
 def client_identity():
     return request.remote_addr or "unknown"

@@ -35,7 +35,7 @@ def main():
         r=c.post("/register",base_url="https://test.local",data=dict(csrf=csrf,
             name="CI User", email="ci@example.com", password="ci-test-password",
             company="CI Company", edition="lite"))
-        assert r.status_code==302
+        assert r.status_code==302, (r.status_code, r.get_data(as_text=True)[-4000:])
         assert Organization.query.filter_by(name="CI Company").one().edition=="lite"
         assert User.query.filter_by(email="ci@example.com").count()==1
         assert c.get("/",base_url="https://test.local").status_code==200
