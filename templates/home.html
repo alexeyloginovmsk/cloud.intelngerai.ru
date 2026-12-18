@@ -3,50 +3,30 @@
 {% set statuses = {'draft':'Черновик','active':'В работе','review':'На согласовании','done':'Завершён'} %}
 <div class="overview-page {{'lite-overview' if org.edition=='lite' else ''}}">
   <header class="overview-heading">
-    <h1>Обзор</h1>
-    <div class="overview-heading-actions">
-      {% if editor %}<a class="overview-primary" href="{{url_for('project_new')}}">{{ui('plus')}} Создать проект</a>{% endif %}
-      <a class="overview-link" href="{{url_for('studio_index')}}">Открыть AI Studio {{ui('external')}}</a>
-    </div>
+    <div><small>Рабочее пространство</small><h1><span id="welcome">Здравствуйте</span>, {{user.name.split()|first}}</h1></div>
   </header>
-  <section class="brand-hero" aria-label="Бренд организации">
-    <div class="brand-hero-art">
-      <div class="brand-art-stripes" aria-hidden="true">
-        {% if home_brand and home_brand.colors %}
-          {% for color in home_brand.colors[:6] %}<span style="background-color:{{color}}"></span>{% endfor %}
-        {% else %}<span></span><span></span><span></span>{% endif %}
-      </div>
-      <span class="brand-art-name">{{(home_brand.name if home_brand else org.name)|truncate(40,true,'…')}}</span>
-      <span class="brand-art-caption">{{'Брендбук' if home_brand else 'Рабочее пространство'}}</span>
-    </div>
-    <div class="brand-hero-info">
-      <span class="overview-eyebrow">Бренд организации</span>
-      <h2>{{home_brand.name if home_brand else 'Добавьте брендбук'}}</h2>
-      {% if home_brand %}
-        {% if home_brand.colors %}<div class="brand-palette" aria-label="Палитра бренда">{% for color in home_brand.colors[:6] %}<span style="background-color:{{color}}" title="{{color}}"></span>{% endfor %}</div>{% endif %}
-        <p>{{'Утверждён · доступен в AI Studio' if home_brand.status=='approved' else 'Черновик · требуется утверждение'}}</p>
-        <a class="overview-link" href="{{url_for('brand_detail',brand_id=home_brand.id)}}">Открыть брендбук {{ui('external')}}</a>
-      {% else %}
-        <p>Добавьте цвета, типографику и правила, чтобы AI Studio учитывала фирменный стиль.</p>
-        <a class="overview-link" href="{{url_for('brand_new') if editor else url_for('brands_index')}}">{{'Создать брендбук' if editor else 'Открыть брендбуки'}} {{ui('external')}}</a>
-      {% endif %}
-    </div>
-  </section>
-  <div class="model-strip">
-    {{ui('chip')}}
-    {% if home_providers %}
-      {% set p = home_providers[0] %}
-      <div class="model-text"><span>{{p.models[0].split('/')[-1]}}</span><small>{{p.label}}</small></div>
-      <span class="connection-status" data-connection data-provider="{{p.id}}" data-model="{{p.models[0]}}"><span class="connection-dot"></span><span data-connection-label>Проверяем подключение…</span></span>
-    {% else %}
-      <span>Модель не настроена</span>
-    {% endif %}
-    <a class="overview-link model-link" href="{{url_for('integrations_index')}}">Интеграции {{ui('chevron')}}</a>
-  </div>
   <div class="overview-grid">
     <div class="overview-main">
+      <section class="launch">
+        <div class="sheets" aria-hidden="true"><span>{{org.name[:2]|upper}}</span></div>
+        <h2>Создайте дизайн<br>по вашему брендбуку</h2>
+        <p>Подготовьте текст, идею или макет в AI Studio.</p>
+        <a class="overview-primary" href="{{url_for('studio_index')}}">Открыть AI Studio {{ui('arrow')}}</a>
+      </section>
+      <div class="summary-links">
+        <a href="{{url_for('brand_detail',brand_id=home_brand.id) if home_brand else url_for('brands_index')}}">{{ui('book')}} Брендбук
+          <small>{{home_brand.name if home_brand else 'Выбрать брендбук'}}</small>
+          {% if home_brand and home_brand.colors %}<span class="brand-palette">{% for color in home_brand.colors[:6] %}<span style="background-color:{{color}}" title="{{color}}"></span>{% endfor %}</span>{% endif %}
+        </a>
+        <a href="{{url_for('projects_index')}}">{{ui('folder')}} Проекты<small>{{'Открыть все' if recent_projects else 'Пока нет проектов'}}</small></a>
+        <a href="{{url_for('integrations_index')}}">{{ui('chip')}} Модели ИИ
+          {% if home_providers %}{% set p=home_providers[0] %}
+          <small class="connection-status" data-connection data-provider="{{p.id}}" data-model="{{p.models[0]}}" title="{{p.models[0]}}"><span class="connection-dot"></span><span data-connection-label>Проверяем…</span></small>
+          {% else %}<small>Не настроены</small>{% endif %}
+        </a>
+      </div>
       <section class="overview-section" aria-labelledby="projects-heading">
-        <div class="section-title"><h2 id="projects-heading">Проекты</h2><a class="overview-link" href="{{url_for('projects_index')}}">Все проекты {{ui('arrow')}}</a></div>
+        <div class="section-title"><h2 id="projects-heading">Недавние проекты</h2><a class="overview-link" href="{{url_for('projects_index')}}">Все проекты {{ui('arrow')}}</a></div>
         <div class="overview-list">
           {% for project in recent_projects %}
           <a class="overview-project" href="{{url_for('project_detail',pid=project.id)}}">
@@ -83,19 +63,23 @@
       <section class="overview-section" aria-labelledby="actions-heading">
         <div class="section-title"><h2 id="actions-heading">Быстрые действия</h2></div>
         <div class="overview-action-list">
+          {% if editor %}<a href="{{url_for('project_new')}}">{{ui('plus')}} <span>Новый проект</span>{{ui('chevron','subtle')}}</a>{% endif %}
           <a href="{{url_for('studio_index')}}">{{ui('studio')}} <span>AI Studio</span>{{ui('chevron','subtle')}}</a>
           <a href="{{url_for('brands_index')}}">{{ui('book')}} <span>Брендбуки</span>{{ui('chevron','subtle')}}</a>
           {% if editor %}<a href="{{url_for('assets_index')}}">{{ui('plus')}} <span>Добавить материал</span>{{ui('chevron','subtle')}}</a>{% endif %}
-          {% if admin %}<a href="{{url_for('team_index')}}">{{ui('users')}} <span>Пригласить участника</span>{{ui('chevron','subtle')}}</a>{% else %}<a href="{{url_for('team_index')}}">{{ui('users')}} <span>Открыть команду</span>{{ui('chevron','subtle')}}</a>{% endif %}
+          {% if admin %}<a href="#invites" data-open-settings="invites">{{ui('users')}} <span>Пригласить участника</span>{{ui('chevron','subtle')}}</a>{% else %}<a href="{{url_for('team_index')}}">{{ui('users')}} <span>Открыть команду</span>{{ui('chevron','subtle')}}</a>{% endif %}
         </div>
       </section>
       {% if org.edition=='full' %}
       <section class="overview-section setup-section" aria-labelledby="setup-heading">
-        <div class="section-title"><h2 id="setup-heading">Настройка пространства</h2></div>
+        <div class="section-title"><h2 id="setup-heading">Активность</h2></div>
+        {% set events=[] %}
+        {% for item in recent_projects %}{% set _=events.append((item.updated_at,'Обновлён проект',item.name,url_for('project_detail',pid=item.id),'folder')) %}{% endfor %}
+        {% for item in recent_assets %}{% set _=events.append((item.created_at,'Добавлен материал',item.name,url_for('assets_index'),'file')) %}{% endfor %}
         <div class="setup-list">
-          <a href="{{url_for('brands_index')}}"><span class="setup-state {{'complete' if home_brand and home_brand.status=='approved' else ''}}">{{ui('check' if home_brand and home_brand.status=='approved' else 'book')}}</span><span><strong>Брендбук</strong><small>{{'Утверждён' if home_brand and home_brand.status=='approved' else 'Требуется настройка'}}</small></span>{{ui('chevron','subtle')}}</a>
-          <a href="{{url_for('integrations_index')}}"><span class="setup-state">{{ui('chip')}}</span><span><strong>Модель ИИ</strong><small data-setup-model>{{'Проверяем доступность' if home_providers else 'Не настроена'}}</small></span>{{ui('chevron','subtle')}}</a>
-          <a href="{{url_for('team_index')}}"><span class="setup-state {{'complete' if team_count>1 else ''}}">{{ui('check' if team_count>1 else 'users')}}</span><span><strong>Команда</strong><small>Участников: {{team_count}}</small></span>{{ui('chevron','subtle')}}</a>
+          {% for date,label,name,url,symbol in (events|sort(attribute='0',reverse=true))[:5] %}
+          <a href="{{url}}"><span class="setup-state">{{ui(symbol)}}</span><span><strong>{{label}}</strong><small>{{name}} · {{date.strftime('%d.%m')}}</small></span></a>
+          {% else %}<p class="muted">Здесь появятся обновления проектов и материалов.</p>{% endfor %}
         </div>
       </section>
       {% endif %}

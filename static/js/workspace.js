@@ -1,11 +1,38 @@
 (() => {
   const settings = document.querySelector('#settings');
+  const welcome = document.querySelector('#welcome');
+  if (welcome) {
+    const hour = new Date().getHours();
+    welcome.textContent = hour < 5 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+  }
+  async function loadTeam(target) {
+    if (target.hasAttribute('aria-busy') || target.querySelector('[data-team]')) return;
+    target.setAttribute('aria-busy','true');
+    target.textContent = 'Загрузка…';
+    try {
+      const response = await fetch('/team', {cache:'no-store'});
+      if (!response.ok || response.redirected) throw Error();
+      const page = new DOMParser().parseFromString(await response.text(),'text/html');
+      const section = page.querySelector('[data-team="'+target.dataset.loadTeam+'"]');
+      if (!section || page.documentElement.dataset.orgId !== document.documentElement.dataset.orgId) throw Error();
+      target.replaceChildren(section);
+    } catch {
+      const link = document.createElement('a');
+      link.href = '/team';
+      link.textContent = 'Не удалось загрузить данные. Открыть команду →';
+      target.replaceChildren(link);
+    } finally { target.removeAttribute('aria-busy'); }
+  }
   const openSettings = (tab='profile') => {
     document.querySelectorAll('[data-settings-panel]').forEach(p => p.hidden = p.dataset.settingsPanel !== tab);
     document.querySelectorAll('[data-settings-tab]').forEach(b => b.classList.toggle('selected', b.dataset.settingsTab === tab));
     if (!settings.open) settings.showModal();
+    settings.querySelector('.settings-body').scrollTop = 0;
+    settings.querySelectorAll('[data-load-team]').forEach(el => {
+      if (!el.closest('[hidden]')) loadTeam(el);
+    });
   };
-  document.querySelectorAll('[data-open-settings]').forEach(b => b.addEventListener('click', () => {closeMobile();openSettings(b.dataset.openSettings || 'profile')}));
+  document.querySelectorAll('[data-open-settings]').forEach(b => b.addEventListener('click', e => {e.preventDefault();closeMobile();openSettings(b.dataset.openSettings || 'profile')}));
   document.querySelectorAll('[data-settings-tab]').forEach(b => b.addEventListener('click', () => openSettings(b.dataset.settingsTab)));
   let closingTimer;
   function closeSettings() {
@@ -43,16 +70,18 @@
   requestAnimationFrame(() => shell.classList.add('motion-ready'));
 
   const orgButton = document.querySelector('#org-switcher-open'), orgDialog = document.querySelector('#organization-switcher');
-  function openOrganizations() {
+  function openOrganizations(anchor=orgButton) {
     if (orgDialog.open) return;
-    const rect=orgButton.getBoundingClientRect();
+    const rect=anchor.getBoundingClientRect();
     const top = Math.min(Math.max(12,rect.bottom+8),Math.max(12,innerHeight-280));
     orgDialog.style.setProperty('--dialog-left',Math.max(12,Math.min(rect.left,innerWidth-374))+'px');
     orgDialog.style.setProperty('--dialog-top',top+'px');
     orgDialog.showModal();
     orgButton.setAttribute('aria-expanded','true');
   }
-  orgButton.addEventListener('click',openOrganizations);
+  orgButton.addEventListener('click',() => openOrganizations());
+  const switchCompany = document.querySelector('#settings-switch');
+  switchCompany.addEventListener('click',() => openOrganizations(switchCompany));
   orgDialog.addEventListener('close',() => {
     orgButton.setAttribute('aria-expanded','false');
     if(location.hash==='#organizations')history.replaceState(null,'',location.pathname+location.search);

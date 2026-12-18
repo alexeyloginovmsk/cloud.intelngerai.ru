@@ -248,3 +248,61 @@ kbd {font:11px system-ui,sans-serif;white-space:nowrap;color:var(--muted);backgr
   .setup-section {border-top:1px solid var(--line);padding-top:19px}
 }
 @media(prefers-reduced-motion:reduce) {.overview-primary,.overview-link {transition:none!important}}
+
+/* Workspace launch and account controls */
+.sidebar .app-nav .active {background:color-mix(in srgb,#688eea 19%,var(--surface));font-weight:550}
+.overview-grid,.overview-main,.overview-aside {gap:20px}
+.overview-main,.overview-aside {grid-auto-columns:minmax(0,1fr)}
+.overview-heading h1,.setup-list small,.company-card strong {overflow-wrap:anywhere}
+.overview-heading small {display:block;margin-bottom:6px;color:var(--muted)}
+.launch {isolation:isolate;position:relative;overflow:hidden;padding:clamp(22px,3vw,42px);border-radius:18px;color:white;background:radial-gradient(ellipse at 86% 115%,#c2bbff 0,#525aca 24%,transparent 55%),linear-gradient(120deg,#151928,#20233c)}
+.content .launch h2 {color:white;font-size:clamp(24px,2.4vw,36px);line-height:1.12;letter-spacing:-.04em;margin:0;max-width:72%}
+.launch p {font-size:14px;color:#d4d7e8;max-width:65%;margin:12px 0 22px}
+.launch .overview-primary {background:#fafaff;color:#171924;border:0;border-radius:22px}
+.sheets,.sheets:before {position:absolute;width:29%;aspect-ratio:3/4;right:5%;top:24%;border-radius:12%;transform:rotate(17deg);background:linear-gradient(135deg,#999eff,#525ab9 50%,#ded6ff);box-shadow:inset 1px 2px 3px #ffffff90,0 16px 42px #11174d77;z-index:-1}
+.sheets:before {content:"";width:100%;right:22%;top:15%;transform:rotate(-12deg);opacity:.36}
+.sheets span {display:block;padding:15%;color:#ffffffa8;font-size:clamp(24px,3vw,50px);letter-spacing:-.06em;font-weight:700}
+.summary-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.summary-links a,.overview-aside .overview-section,.overview-list,.company-card,#settings [data-team] {background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.summary-links a {font-size:14px;font-weight:600;padding:14px;overflow-wrap:anywhere}
+.summary-links .ui-icon {vertical-align:middle;margin-right:4px}
+.summary-links small {display:block;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400}
+.summary-links .brand-palette {margin-top:8px;flex-wrap:wrap}
+.overview-list {padding:2px 14px}
+.overview-action-list {gap:6px}
+.overview-action-list a {padding:10px;background:var(--quiet);border:0;border-radius:9px;min-height:42px}
+.overview-action-list a:hover,.summary-links a:hover,.company-card:hover {background:var(--active)}
+.organization-dialog {padding:10px;width:min(318px,calc(100vw - 28px));box-shadow:0 12px 42px #0003}
+.organization-dialog header {padding:0 5px 6px}
+.organization-dialog header h2 {font-size:14px;font-weight:550}
+.org-action {padding:5px 0 0;margin-top:5px}
+.org-action+.org-action {border:0;margin:0}
+.org-action summary {padding:8px;font-weight:450}
+.org-action summary:hover {background:var(--active);border-radius:8px}
+.settings-body {background:var(--canvas);min-width:0}
+.settings-inner,.settings-top {width:min(100%,880px);margin-inline:auto}
+.settings-nav {display:flex;flex-direction:column;overflow:auto;gap:14px}
+.settings-nav>form {margin-top:auto}
+.settings-nav>form button {display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px;color:var(--muted)}
+.settings-nav>form button:hover {color:var(--danger)}
+.company-card {display:flex;gap:14px;align-items:center;width:100%;text-align:left;color:var(--text);margin-bottom:20px}
+.company-card small {display:block;color:var(--muted);margin-top:4px}
+.company-card>.ui-icon {margin-left:auto}
+#settings [data-team] h2 {margin-top:0}
+#settings [data-team] .row,.team-member {flex-wrap:wrap}
+#settings [aria-busy=true] {padding:24px;border-radius:12px;background:var(--quiet);color:var(--muted)}
+@media(max-width:850px){
+  .settings-nav {flex-direction:row;align-items:center;gap:4px}
+  .settings-nav nav {min-width:0}
+  .settings-nav nav>* {flex-shrink:0;white-space:nowrap}
+  .settings-nav>form {margin:0}
+}
+@media(max-width:600px){
+  .summary-links {grid-template-columns:1fr;gap:6px}
+  .summary-links a {display:flex;align-items:center;gap:6px;padding:12px}
+  .summary-links small {margin:0 0 0 auto;max-width:48%}
+  .summary-links .brand-palette {display:none}
+  .sheets {right:-7%;top:38%}
+  .content .launch h2 {max-width:88%}
+  .overview-aside {grid-row:2}
+}
