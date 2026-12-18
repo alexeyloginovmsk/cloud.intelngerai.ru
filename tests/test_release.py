@@ -127,3 +127,14 @@ def test_production_validation():
     with pytest.raises(RuntimeError,match="PostgreSQL"):
         create_app(dict(TESTING=False,APP_ENV="production",SECRET_KEY="x"*40,
             SQLALCHEMY_DATABASE_URI="sqlite:///:memory:"))
+
+
+def test_operator_password_reset(instance):
+    c=instance.test_client()
+    signup(c,"reset@example.com","Reset")
+    result=instance.test_cli_runner().invoke(args=["reset-password","reset@example.com"],
+        input="new-long-password\nnew-long-password\n")
+    assert result.exit_code==0, result.output
+    assert c.get("/").status_code==302
+    assert c.post("/login",data=dict(csrf=token(c),email="reset@example.com",
+        password="new-long-password")).status_code==302

@@ -1,6 +1,6 @@
 """Team management; all operations are scoped to the current organization."""
 from datetime import datetime
-from flask import abort, flash, redirect, render_template, request
+from flask import abort, flash, redirect, render_template, request, current_app
 from extensions import db
 from models import Invitation, Membership, Organization, User
 from services.security import current_membership
@@ -40,6 +40,7 @@ def register_team(app):
             abort(403)
         target.role=role
         db.session.commit()
+        current_app.logger.info("Team role actor=%s org=%s member=%s role=%s", m.user_id,m.organization_id,uid,role)
         flash("Роль обновлена.")
         return redirect("/team",code=303)
 
@@ -53,6 +54,7 @@ def register_team(app):
             abort(403)
         db.session.delete(target)
         db.session.commit()
+        current_app.logger.info("Team access revoked actor=%s org=%s member=%s", m.user_id,m.organization_id,uid)
         flash("Доступ участника отозван.")
         return redirect("/team",code=303)
 
@@ -64,6 +66,7 @@ def register_team(app):
             abort(403)
         item.expires_at=datetime.utcnow()
         db.session.commit()
+        current_app.logger.info("Invitation revoked actor=%s org=%s invitation=%s", m.user_id,m.organization_id,iid)
         flash("Приглашение отозвано.")
         return redirect("/team",code=303)
 
@@ -77,5 +80,6 @@ def register_team(app):
             abort(400)
         db.session.get(Organization,m.organization_id).edition=edition
         db.session.commit()
+        current_app.logger.info("Edition changed actor=%s org=%s edition=%s", m.user_id,m.organization_id,edition)
         flash("Версия рабочего пространства обновлена. Материалы и проекты сохранены.")
         return redirect("/team",code=303)

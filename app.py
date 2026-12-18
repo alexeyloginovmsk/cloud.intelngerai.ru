@@ -1,5 +1,7 @@
 import os
 import secrets
+import logging
+import click
 from datetime import timedelta
 from pathlib import Path
 from flask import Flask, render_template, request
@@ -89,6 +91,23 @@ def create_app(config=None):
     register_studio(app)
     register_assets(app)
     register_team(app)
+    app.logger.setLevel(logging.INFO)
+
+    @app.cli.command("reset-password")
+    @click.argument("email")
+    @click.password_option(confirmation_prompt=True)
+    def reset_password(email, password):
+        """Operator-only recovery for an account (revokes old sessions)."""
+        if not 12 <= len(password) <= 256:
+            raise click.ClickException("Password must contain 12–256 characters.")
+        user = models.User.query.filter_by(email=email.strip().lower()).first()
+        if user is None:
+            raise click.ClickException("Account not found.")
+        user.set_password(password)
+        user.auth_version += 1
+        db.session.commit()
+        app.logger.info("Operator password reset user=%s", user.id)
+        click.echo("Password updated. Existing sessions revoked.")
 
     @app.context_processor
     def auth_visual():
