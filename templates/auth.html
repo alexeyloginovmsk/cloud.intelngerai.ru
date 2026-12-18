@@ -8,7 +8,15 @@
 {% if mode=='register' %}<label>Имя<input name="name" required maxlength="120" autocomplete="name" placeholder="Ваше имя"></label>{% endif %}
 <label>Почта<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
 <label>Пароль<input type="password" name="password" required maxlength="256" placeholder="{{'От 12 символов' if mode=='register' else 'Введите пароль'}}" {% if mode=='register' %}minlength="12" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}></label>
-{% if mode=='register' %}<label>Название новой организации<input name="company" maxlength="120" placeholder="Название команды"></label><p class="hint">или вступите по приглашению</p><label>Код приглашения<input name="code" maxlength="128" autocomplete="off" placeholder="Код"></label>{% endif %}
+{% if mode=='register' %}
+<fieldset class="registration-kind"><legend>Рабочее пространство</legend><div class="registration-options">
+<label class="choice"><input type="radio" name="join_mode" value="create" checked><span><strong>Создать организацию</strong><small>Вы — владелец рабочего пространства</small></span></label>
+<label class="choice"><input type="radio" name="join_mode" value="invite"><span><strong>По приглашению</strong><small>Вступить в существующую команду</small></span></label></div></fieldset>
+<div id="create-organization"><label>Название организации<input name="company" id="company-name" maxlength="120" placeholder="Название команды"></label>
+<fieldset class="edition-picker"><legend>Версия IntelengerAI</legend>
+<div class="edition-options"><label class="choice edition-choice"><input type="radio" name="edition" value="lite" checked><span><strong>Lite</strong><small>Простой интерфейс, брендбуки, проекты, файлы и чат с ИИ.</small></span></label><label class="choice edition-choice"><input type="radio" name="edition" value="full"><span><strong>Полная</strong><small>Все возможности: артефакты SVG/HTML, версии и контекст из текстовых файлов.</small></span></label></div><p class="hint">Владелец сможет изменить версию позднее без удаления данных.</p></fieldset></div>
+<div id="join-organization"><label>Код приглашения<input name="code" id="invite-code" maxlength="128" autocomplete="off" placeholder="Код"></label></div>
+<script defer src="{{url_for('static',filename='js/auth.js')}}"></script>{% endif %}
 <button type="submit">{{'Войти' if mode=='login' else 'Создать аккаунт'}}</button></form>
 </section><footer>IntelengerAI Workspace</footer></main>
-<aside class="auth-hero" aria-label="От идеи до дизайна"><div class="hero-fallback"><strong>От идеи до дизайна.</strong><p>Единое рабочее пространство для дизайнеров, брендов и креативных команд.</p></div><img src="{{url_for('static',filename='images/auth-hero.jpg')}}" alt="Дизайн-студия IntelengerAI. От идеи до дизайна." onerror="this.hidden=true"></aside></body></html>
+<aside class="auth-hero" aria-label="От идеи до дизайна"><div class="hero-fallback"><strong>От идеи до дизайна.</strong><p>Единое рабочее пространство для дизайнеров, брендов и креативных команд.</p></div>{% if auth_hero %}<img src="{{url_for('static',filename=auth_hero)}}" alt="" onerror="this.hidden=true">{% endif %}</aside></body></html>

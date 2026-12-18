@@ -9,6 +9,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from extensions import db
 from services.ai.providers import public_providers
 from models import User, Organization, Membership, Invitation, Brandbook, Project
+from services.security import current_membership, start_session, consume_limit, client_identity
 
 DUMMY = generate_password_hash(secrets.token_hex(32), method="pbkdf2:sha256:1000000")
 def digest(code):
@@ -34,10 +35,7 @@ def register_auth(app):
                     return redirect("/#settings", code=303)
                 abort(400)
 
-    def membership():
-        uid = session.get("uid")
-        oid = session.get("oid")
-        return db.session.get(Membership, (uid, oid)) if uid and oid else None
+    membership = current_membership
 
     @app.get("/")
     def index():
@@ -75,14 +73,16 @@ def register_auth(app):
     def login():
         if request.method == "POST":
             email = request.form.get("email","").strip().lower()
+            if not consume_limit("login", client_identity(), 20, 300):
+                flash("Слишком много попыток. Повторите через несколько минут.")
+                return render_template("auth.html", mode="login"), 429
             password = request.form.get("password","")
             u = User.query.filter_by(email=email).first()
             valid = check_password_hash(u.password_hash if u else DUMMY, password[:256])
             if u and valid and len(password)<=256:
                 m = Membership.query.filter_by(user_id=u.id).first()
                 if m:
-                    session.clear()
-                    session.update(uid=u.id, oid=m.organization_id)
+                    start_session(u, m.organization_id)
                     return redirect("/")
             flash("Неверная почта или пароль")
         return render_template("auth.html", mode="login")
@@ -95,7 +95,11 @@ def register_auth(app):
             password = request.form.get("password","")
             code = request.form.get("code","").strip()
             company = request.form.get("company","").strip()
-            if not (1<=len(name)<=120 and len(email)<=254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) and 12<=len(password)<=256 and bool(code)!=bool(company) and len(company)<=120 and len(code)<=128):
+            edition = request.form.get("edition", "full")
+            if not consume_limit("register", client_identity(), 10, 300):
+                flash("Слишком много попыток регистрации. Повторите позже.")
+                return render_template("auth.html", mode="register"), 429
+            if not (1<=len(name)<=120 and len(email)<=254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) and 12<=len(password)<=256 and bool(code)!=bool(company) and len(company)<=120 and len(code)<=128 and (bool(code) or edition in ("lite", "full"))):
                 flash("Проверьте данные: пароль от 12 символов, компания или код приглашения.")
             else:
                 try:
@@ -111,15 +115,14 @@ def register_auth(app):
                             return render_template("auth.html", mode="register")
                         oid, role = inv.organization_id, inv.role
                     else:
-                        org = Organization(name=company)
+                        org = Organization(name=company, edition=edition)
                         db.session.add(org)
                         db.session.flush()
                         oid, role = org.id, "owner"
                     uid = u.id
                     db.session.add(Membership(user_id=uid,organization_id=oid,role=role))
                     db.session.commit()
-                    session.clear()
-                    session.update(uid=uid,oid=oid)
+                    start_session(u, oid)
                     return redirect("/")
                 except IntegrityError:
                     db.session.rollback()
@@ -134,6 +137,8 @@ def register_auth(app):
         role = request.form.get("role","member")
         if role not in ("designer","member") and not (m.role=="owner" and role=="admin"):
             abort(403)
+        if not consume_limit("invite", m.organization_id, 30, 3600):
+            abort(429)
         code = secrets.token_urlsafe(24)
         db.session.add(Invitation(organization_id=m.organization_id,digest=digest(code),role=role,expires_at=datetime.utcnow()+timedelta(days=7)))
         db.session.commit()

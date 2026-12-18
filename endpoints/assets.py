@@ -3,6 +3,7 @@ from pathlib import PurePath
 from flask import abort, flash, redirect, render_template, request, send_file, url_for, jsonify
 from PIL import Image, UnidentifiedImageError
 from extensions import db
+from services.security import require_full, consume_limit
 from endpoints.brands import get_membership, EDITORS
 from models import Asset, AssetVersion, Project, Brandbook, User, Organization, StudioChat
 
@@ -86,6 +87,8 @@ def register_assets(app):
     @app.post("/assets/upload")
     def asset_upload():
         m = membership(True)
+        if not consume_limit("upload", m.organization_id, 60, 3600):
+            abort(429)
         try:
             file = request.files.get("file")
             if file is None:
@@ -122,7 +125,10 @@ def register_assets(app):
 
     @app.post("/assets/<int:aid>/delete")
     def asset_delete(aid):
-        a = find(membership(True), aid)
+        m = membership(True)
+        a = find(m, aid)
+        if a.user_id != m.user_id and m.role not in ("owner","admin"):
+            abort(403)
         AssetVersion.query.filter_by(asset_id=a.id).delete(synchronize_session=False)
         db.session.delete(a)
         db.session.commit()
@@ -132,6 +138,9 @@ def register_assets(app):
     @app.post("/assets/artifact")
     def artifact_save():
         m = membership(True)
+        require_full(m)
+        if not consume_limit("artifact", m.organization_id, 100, 3600):
+            abort(429)
         try:
             language = request.form.get("language", "")
             if language not in ("svg", "html"):
@@ -177,12 +186,16 @@ def register_assets(app):
 
     @app.get("/assets/<int:aid>/versions")
     def artifact_versions(aid):
-        a = find(membership(),aid)
+        m = membership()
+        require_full(m)
+        a = find(m,aid)
         versions = AssetVersion.query.filter_by(asset_id=a.id).order_by(AssetVersion.id.desc()).limit(100).all()
         return jsonify(versions=[{"id":v.id,"created_at":v.created_at.isoformat()+"Z"} for v in versions]),200,{"Cache-Control":"no-store"}
 
     @app.get("/assets/<int:aid>/versions/<int:vid>")
     def artifact_version(aid,vid):
-        a = find(membership(),aid)
+        m = membership()
+        require_full(m)
+        a = find(m,aid)
         v = AssetVersion.query.filter_by(id=vid,asset_id=a.id).first_or_404()
         return jsonify(code=v.data.decode("utf-8"),language="svg" if a.mime=="image/svg+xml" else "html"),200,{"Cache-Control":"no-store"}

@@ -1,7 +1,7 @@
 from flask import jsonify
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from services.ai.gateway import LocalAI
+from services.ai.providers import select_gateway, public_providers
 
 def register_health(app, db):
     @app.get("/health")
@@ -14,6 +14,6 @@ def register_health(app, db):
 
     @app.get("/health/ai")
     def ai_health():
-        gateway = LocalAI(app.config["AI_BASE_URL"], app.config["AI_MODEL"], app.config["AI_TIMEOUT"])
-        ready = gateway.available()
+        ready = any(select_gateway(p["id"], model).available()
+                    for p in public_providers() for model in p["models"][:1])
         return jsonify(status="ok" if ready else "unavailable"), 200 if ready else 503

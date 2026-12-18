@@ -3,6 +3,7 @@ from datetime import datetime
 import httpx
 from flask import abort, current_app, jsonify, redirect, render_template, request, Response, stream_with_context
 from extensions import db
+from services.security import consume_limit
 from models import StudioChat, StudioMessage, Project, Brandbook, User, Organization, Asset
 from endpoints.brands import get_membership
 from services.brand_context import approved_brand_context
@@ -50,6 +51,8 @@ def register_studio(app):
     @app.post("/studio/generate")
     def studio_generate():
         m = context()
+        if not consume_limit("ai", m.organization_id, 30, 60):
+            return jsonify(error="Достигнут лимит запросов организации. Повторите через минуту."),429
         prompt = request.form.get("prompt","").strip()
         if not 1<=len(prompt)<=6000:
             return jsonify(error="Введите запрос до 6000 символов."),400
@@ -72,6 +75,8 @@ def register_studio(app):
             return jsonify(error="Брендбук должен быть утверждён."),400
         attachment_ids = request.form.getlist("asset_id")
         attachments = []
+        if attachment_ids and db.session.get(Organization, m.organization_id).edition == "lite":
+            return jsonify(error="Контекст из текстовых вложений доступен в полной версии."),403
         if len(attachment_ids)>3:
             return jsonify(error="Выберите до трёх текстовых материалов."),400
         for raw in dict.fromkeys(attachment_ids):
@@ -84,7 +89,7 @@ def register_studio(app):
                 return jsonify(error="Материал не соответствует контексту проекта или бренда."),400
             attachments.append({"name":asset.name,"text":asset.data[:24000].decode("utf-8-sig",errors="replace")[:4000]})
         try:
-            gateway=select_gateway(request.form.get("provider", "local"), request.form.get("model"))
+            gateway=select_gateway(request.form.get("provider"), request.form.get("model"))
         except ValueError as exc:
             return jsonify(error=str(exc)),400
         if not gateway.available():
@@ -124,13 +129,14 @@ def register_studio(app):
                 if not chunks:
                     yield event({"error":"Модель не сформировала итоговый ответ. Попробуйте ещё раз."})
                     return
+                # Persist the completed answer before telling the client it is complete.
+                if db.session.get(StudioChat,cid) is not None:
+                    db.session.add(StudioMessage(chat_id=cid,role="assistant",content="".join(chunks)))
+                    db.session.commit()
+                chunks.clear()
                 yield event({"done":True})
             except (httpx.HTTPError,ValueError,KeyError,TypeError):
                 yield event({"error":"Генерация прервана. Проверьте AI Engine."})
-            finally:
-                if chunks and db.session.get(StudioChat,cid) is not None:
-                    db.session.add(StudioMessage(chat_id=cid,role="assistant",content="".join(chunks)))
-                    db.session.commit()
         return Response(generate(),mimetype="application/x-ndjson",headers={"Cache-Control":"no-store","X-Accel-Buffering":"no"})
 
     @app.post("/studio/<int:cid>/rename")
@@ -155,7 +161,7 @@ def register_studio(app):
     def studio_status():
         context()
         try:
-            gateway=select_gateway(request.args.get("provider", "local"), request.args.get("model"))
+            gateway=select_gateway(request.args.get("provider"), request.args.get("model"))
         except ValueError as exc:
             return jsonify(error=str(exc)),400
         return jsonify(available=gateway.available())

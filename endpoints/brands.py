@@ -7,11 +7,7 @@ from models import Brandbook, Membership, Organization, User
 
 EDITORS = {"owner", "admin", "designer"}
 
-def get_membership():
-    uid, oid = session.get("uid"), session.get("oid")
-    if not uid or not oid:
-        return None
-    return db.session.get(Membership, (uid, oid))
+from services.security import current_membership as get_membership
 
 def register_brands(app):
     def context():

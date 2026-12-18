@@ -7,6 +7,7 @@ class User(db.Model):
     email = db.Column(db.String(254), unique=True, nullable=False)
     name = db.Column(db.String(120), nullable=False)
     password_hash = db.Column(db.String(512), nullable=False)
+    auth_version = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     bio = db.Column(db.String(500), nullable=False, default="", server_default="")
     theme = db.Column(db.String(10), nullable=False, default="system", server_default="system")
     avatar = db.Column(db.LargeBinary, nullable=True)
@@ -18,6 +19,9 @@ class Organization(db.Model):
     __tablename__ = "organizations"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
+    edition = db.Column(db.String(12), nullable=False, default="full", server_default="full")
+    __table_args__ = (CheckConstraint("edition IN ('lite','full')", name="ck_org_edition"),)
+
 class Membership(db.Model):
     __tablename__ = "memberships"
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
@@ -102,3 +106,10 @@ class AssetVersion(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     data = db.deferred(db.Column(db.LargeBinary, nullable=False))
     created_at = db.Column(db.DateTime, nullable=False, default=__import__("datetime").datetime.utcnow)
+
+
+class RequestLimit(db.Model):
+    __tablename__ = "request_limits"
+    key = db.Column(db.String(64), primary_key=True)
+    window = db.Column(db.Integer, nullable=False, index=True)
+    attempts = db.Column(db.Integer, nullable=False)

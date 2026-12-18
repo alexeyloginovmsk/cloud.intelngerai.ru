@@ -73,7 +73,7 @@ def test_provider_allowlist(studio):
 def test_remote_provider(studio, monkeypatch):
     from flask import current_app
     from services.ai.providers import select_gateway, public_providers
-    current_app.config.update(AI_REMOTE_BASE_URL="https://example.com/v1",
+    current_app.config.update(AI_MODE="both", AI_REMOTE_BASE_URL="https://example.com/v1",
                               AI_REMOTE_API_KEY="test-secret", AI_REMOTE_MODELS="model-a, model-b")
     gateway = select_gateway("remote", "model-b")
     assert gateway.model == "model-b"

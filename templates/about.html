@@ -3,7 +3,7 @@
 <section class="about-intro section">
 <div class="about-product"><span class="about-mark">{{icon('auto_awesome')}}</span><div><strong class="about-logo">intelengerAI.</strong><p>Creative Workspace</p></div></div>
 <h2>От идеи до дизайна.</h2><p>Единое рабочее пространство для дизайнеров, брендов и креативных команд. Объединяйте проекты, материалы и фирменный стиль, создавайте концепции вместе с ИИ.</p>
-<div class="row"><a class="primary" href="{{url_for('studio_index')}}">Открыть AI Studio {{icon('arrow_forward')}}</a><small>Workspace 4.0 · Версия в разработке</small></div>
+<div class="row"><a class="primary" href="{{url_for('studio_index')}}">Открыть AI Studio {{icon('arrow_forward')}}</a><small>{{'Workspace Lite' if org.edition=='lite' else 'Workspace 4.0'}}</small></div>
 </section>
 <section class="section"><h2>Возможности</h2><div class="about-features">
 {% for symbol,name,description,endpoint in [
@@ -12,8 +12,8 @@
 ('folder','Projects','Организация дизайн-проектов и работа с их контекстом.','projects_index'),
 ('collections','Assets','Общая библиотека файлов и материалов организации.','assets_index'),
 ('code','Artifacts 2.0','Предпросмотр и редактирование SVG и HTML, сохранение в проект и версии.','studio_index')] %}
-<a class="about-feature" href="{{url_for(endpoint)}}"><span class="about-feature-icon">{{icon(symbol)}}</span><span><strong>{{name}}</strong><small>{{description}}</small></span>{{icon('chevron_right')}}</a>
-{% endfor %}</div></section>
+{% if org.edition=='full' or name!='Artifacts 2.0' %}<a class="about-feature" href="{{url_for(endpoint)}}"><span class="about-feature-icon">{{icon(symbol)}}</span><span><strong>{{name}}</strong><small>{{description}}</small></span>{{icon('chevron_right')}}</a>
+{% endif %}{% endfor %}</div></section>
 <section class="section about-details"><div><h2>О продукте</h2><dl><div><dt>Интерфейс</dt><dd>Workspace 4.0</dd></div><div><dt>Авторизация</dt><dd>IntelengerAI ID</dd></div><div><dt>Состояние</dt><dd>В разработке</dd></div></dl></div><div><h2>Работа с искусственным интеллектом</h2><p class="muted">Доступность моделей зависит от конфигурации сервера. При использовании внешнего провайдера запрос и выбранный контекст передаются этому провайдеру. Проверяйте ответы ИИ перед публикацией.</p><h2>Что дальше</h2><p class="muted">Развитие совместной работы, согласование дизайна и расширение возможностей AI Studio.</p></div></section>
 <footer class="about-footer"><span>© {{about_year}} IntelengerAI</span><span>Создано для творческой работы.</span></footer>
 </div>

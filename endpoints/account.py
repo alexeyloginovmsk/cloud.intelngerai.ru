@@ -3,13 +3,14 @@ from flask import request, session, abort, redirect, flash, send_file
 from PIL import Image, ImageOps, UnidentifiedImageError
 from extensions import db
 from models import User, Membership
+from services.security import current_membership, consume_limit, client_identity
 
 def register_account(app):
     def current():
-        uid, oid = session.get("uid"), session.get("oid")
-        if not uid or not oid or not db.session.get(Membership, (uid, oid)):
+        membership = current_membership()
+        if not membership:
             abort(403)
-        return db.session.get(User, uid)
+        return db.session.get(User, membership.user_id)
 
     @app.post("/account/profile")
     def profile():
@@ -78,12 +79,15 @@ def register_account(app):
     @app.post("/account/password")
     def password():
         user = current()
+        if not consume_limit("password", user.id, 10, 300):
+            abort(429)
         old = request.form.get("old","")
         new = request.form.get("new","")
         if len(old)>256 or not 12<=len(new)<=256 or not user.verify(old):
             flash("Проверьте текущий пароль и длину нового пароля.")
             return redirect("/#security")
         user.set_password(new)
+        user.auth_version += 1
         db.session.commit()
         session.clear()
         return redirect("/login")
