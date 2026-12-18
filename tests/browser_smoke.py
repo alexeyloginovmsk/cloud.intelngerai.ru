@@ -5,6 +5,7 @@ from PIL import Image
 from tempfile import TemporaryDirectory
 from threading import Thread
 import shutil
+import re
 from werkzeug.serving import make_server
 from playwright.sync_api import sync_playwright, expect
 from app import create_app
@@ -71,6 +72,13 @@ def main():
                 expect(page.locator('#settings [data-team="members"]')).to_contain_text("Владелец")
                 page.locator('[data-settings-tab="invites"]').click()
                 expect(page.locator('#settings [data-team="invites"]')).to_be_visible()
+                page.locator('#settings [data-team="invites"] button.primary').click()
+                expect(page.locator('#invite-code code')).to_have_text(re.compile(r"^[A-Za-z0-9_-]+$"))
+                page.locator('#copy-invite').click()
+                expect(page.locator('#invite-copy-status')).to_have_text(re.compile("Код (скопирован|выделен)"))
+                page.locator('.invite-back').click()
+                page.goto(base+"/")
+                page.locator(".app-nav [data-open-settings]").click()
                 page.locator('[data-settings-tab="organization"]').click()
                 expect(page.locator('#settings [data-team="edition"]')).to_have_count(0)
                 expect(page.locator('[name="edition"]')).to_have_count(0)

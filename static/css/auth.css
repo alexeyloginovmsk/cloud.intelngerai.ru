@@ -38,3 +38,9 @@ input,button {border-radius: var(--radius-control); min-height: var(--target-tou
 .choice:focus-within, input:focus-visible {outline: 2px solid var(--focus); outline-offset: 3px}
 input:user-invalid {border-color: var(--error)}
 button:disabled {opacity: .65; cursor: not-allowed}
+.invitation-result .auth-main {max-width: 640px}
+.invitation-result .auth-form {display: grid; gap: var(--space-4)}
+.invitation-result .auth-form h1,.invitation-result .intro {margin: 0}
+.invite-code {background: var(--field); border: 1px solid var(--control-border); border-radius: var(--radius-card); padding: var(--space-5); min-width: 0; overflow-wrap: anywhere; user-select: all; text-align: center}
+.invite-code code {font-size: 16px; line-height: 1.5}
+.invite-back {text-align: center; padding: var(--space-3); min-height: var(--target-touch)}

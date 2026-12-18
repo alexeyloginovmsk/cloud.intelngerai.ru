@@ -1,1 +1,23 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Приглашение</title><main><h1>Код приглашения</h1><p><code>{{code}}</code></p><p>Действует 7 дней, одно использование. Сохраните код сейчас.</p><a href="/">Назад</a></main></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Приглашение · IntelengerAI</title>
+  <link rel="stylesheet" href="{{url_for('static',filename='css/auth.css')}}">
+  <script defer src="{{url_for('static',filename='js/invitation.js')}}"></script>
+</head>
+<body class="error-page invitation-result">
+  <main class="auth-main">
+    <header><a class="brand" href="/">intelengerAI.</a></header>
+    <section class="auth-form">
+      <h1>Код приглашения</h1>
+      <p class="intro">Передайте код участнику лично. Он действует 7 дней и используется только один раз.</p>
+      <div class="invite-code" id="invite-code"><code>{{code}}</code></div>
+      <button type="button" id="copy-invite" hidden>Скопировать код</button>
+      <p class="hint" id="invite-copy-status" role="status">Код отображается только сейчас. Сохраните его перед выходом.</p>
+      <a class="invite-back" href="{{url_for('team_index')}}">Вернуться к команде</a>
+    </section>
+  </main>
+</body>
+</html>
