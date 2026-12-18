@@ -1,0 +1,22 @@
+/* IntelengerAI semantic foundations. Shared by the workspace and account pages. */
+:root {
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-caption: 12px; --type-label: 13px; --type-body: 14px;
+  --type-control: 14px; --type-section: 18px; --type-title: 28px;
+  --weight-regular: 400; --weight-medium: 500; --weight-heading: 600;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius-control: 10px; --radius-card: 14px; --radius-dialog: 16px;
+  --radius-pill: 999px;
+  --duration-ui: 150ms; --duration-panel: 200ms;
+  --control-size: 40px; --target-touch: 44px;
+  --control-border-light: #84878a;
+  --control-border-dark: #74777b;
+  --accent-ink-light: #fff;
+  --accent-ink-dark: #12282e;
+  --focus-light: #286176;
+  --focus-dark: #a1d9e8;
+  --notice-bg-light: #fdf2ef;
+  --notice-bg-dark: #362528;
+  --settings-width: 760px;
+}

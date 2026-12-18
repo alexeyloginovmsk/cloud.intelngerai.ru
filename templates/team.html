@@ -1,4 +1,4 @@
-<div class="section"><header class="heading"><div><h1>Команда</h1><p class="muted">{{org.name}} · {{'Lite' if org.edition=='lite' else 'Полная версия'}}</p></div></header>
+<div class="section"><header class="heading"><div><h1>Команда</h1><p class="muted">{{org.name}}</p></div></header>
 {% for msg in get_flashed_messages() %}<p role="status">{{msg}}</p>{% endfor %}
 {% if membership.role in ['owner','admin'] %}
 <section class="section" data-team="invites"><h2>Приглашение</h2><form action="/invitations" method="post" class="row">{{csrf()}}<label>Роль <select name="role"><option value="member">Участник</option><option value="designer">Дизайнер</option>{% if membership.role=='owner' %}<option value="admin">Администратор</option>{% endif %}</select></label><button class="primary">Создать приглашение</button></form>
@@ -8,5 +8,4 @@
 {% if membership.role in ['owner','admin'] and account.id!=user.id and person.role!='owner' and (membership.role=='owner' or person.role!='admin') %}
 <form action="/team/members/{{account.id}}/role" method="post" class="row">{{csrf()}}<select name="role" aria-label="Роль {{account.name}}">{% for value in (['admin','designer','member'] if membership.role=='owner' else ['designer','member']) %}<option value="{{value}}" {% if person.role==value %}selected{% endif %}>{{role_names.get(value,value)}}</option>{% endfor %}</select><button class="secondary">Сохранить</button></form>
 <form action="/team/members/{{account.id}}/remove" method="post" onsubmit="return confirm('Отозвать доступ участника?')">{{csrf()}}<button class="secondary danger">Удалить доступ</button></form>{% endif %}</div>{% endfor %}</section>
-{% if membership.role=='owner' %}<section class="section" data-team="edition"><h2>Версия Workspace</h2><p class="muted">Lite упрощает интерфейс. Полная версия открывает редактор SVG/HTML, историю версий и текстовые вложения AI Studio. При смене версии данные сохраняются.</p><form method="post" action="/team/edition" class="row">{{csrf()}}<label>Версия <select name="edition"><option value="lite" {% if org.edition=='lite' %}selected{% endif %}>Lite</option><option value="full" {% if org.edition=='full' %}selected{% endif %}>Полная</option></select></label><button class="primary">Сохранить</button></form></section>{% endif %}
 </div>

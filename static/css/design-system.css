@@ -1,0 +1,163 @@
+@import url("tokens.css");
+
+/* Theme aliases keep existing brand colors and avoid per-component palettes. */
+:root {
+  color-scheme: light;
+  --control-border: var(--control-border-light);
+  --action-ink: var(--accent-ink-light);
+  --focus-ring: var(--focus-light);
+  --error-tint: var(--notice-bg-light);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --control-border: var(--control-border-dark);
+  --action-ink: var(--accent-ink-dark);
+  --focus-ring: var(--focus-dark);
+  --error-tint: var(--notice-bg-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --control-border: var(--control-border-dark);
+    --action-ink: var(--accent-ink-dark);
+    --focus-ring: var(--focus-dark);
+    --error-tint: var(--notice-bg-dark);
+  }
+}
+body {font-family: var(--font-ui); font-size: var(--type-body); line-height: 1.5}
+[hidden] {display: none !important}
+button, input, select, textarea {font-family: inherit}
+button, a, input, textarea, select, summary {scroll-margin: var(--space-3)}
+:where(button, a, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+:where(button, input, select, textarea):disabled {cursor: not-allowed}
+button:disabled:not(.org-current), [aria-disabled="true"] {opacity: .65; cursor: not-allowed}
+:root[data-theme] .primary {
+  background: var(--accent);
+  color: var(--action-ink);
+  border-color: transparent;
+}
+.primary,.secondary,.text-action,.fields input,.fields textarea,select,
+.asset-filters input,.chat-search {
+  border-radius: var(--radius-control);
+  font-size: var(--type-control);
+}
+.primary,.secondary,.text-action {min-height: var(--control-size); justify-content: center; font-weight: var(--weight-medium)}
+.secondary,.fields input:not([type="color"]),.fields textarea,select,
+.asset-filters input,.chat-search, .search-field,.search {
+  border-color: var(--control-border);
+}
+.fields input:not([type="color"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),.fields textarea,select {
+  padding: var(--space-3); min-height: var(--control-size); line-height: 1.4;
+}
+.fields label {font-size: var(--type-label); color: var(--text); font-weight: var(--weight-medium)}
+.fields label small {font-size: var(--type-caption); color: var(--muted); font-weight: var(--weight-regular)}
+input::placeholder, textarea::placeholder {color: var(--muted); opacity: 1}
+input[readonly] {background: var(--quiet); color: var(--muted)}
+[aria-invalid="true"], input:user-invalid, textarea:user-invalid {border-color: var(--danger) !important}
+.danger {color: var(--danger)}
+[role="alert"].danger {padding: var(--space-3); background: var(--error-tint); border-radius: var(--radius-control)}
+[aria-busy="true"] {cursor: progress}
+.text-action {border: none; background: transparent; padding: var(--space-2) var(--space-3)}
+@media (hover: hover) {
+  .text-action:hover, .brand-tabs a:hover {background: var(--active)}
+  :where(.primary,.secondary,.icon-button,.org-option,.brand-row):not(:disabled):hover {transition-duration: var(--duration-ui)}
+}
+.icon-button {min-width: 32px; min-height: 32px; border-radius: var(--radius-control)}
+.content:not(.studio-content) .panel,
+.integration-card,.overview-aside .overview-section,.overview-list,.summary-links a {
+  border-radius: var(--radius-card);
+}
+.content:not(.studio-content) .panel,.integration-card {padding: var(--space-5)}
+.content h1, .heading h1 {font-size: var(--type-title); font-weight: var(--weight-heading); letter-spacing: -.03em}
+.content:not(.studio-content) .heading h2 {font-size: var(--type-section); letter-spacing: -.015em}
+.content .heading {gap: var(--space-4); flex-wrap: wrap}
+.content .heading > div {min-width: 0; overflow-wrap: anywhere}
+.brand-list,.brand-detail,.brand-row-text,.integration-model span:first-child {min-width: 0; overflow-wrap: anywhere}
+.brand-layout {gap: var(--space-4)}
+.brand-tabs {gap: var(--space-4); flex-wrap: wrap}
+.brand-tabs a {min-height: var(--control-size); display: inline-flex; align-items: center}
+.brand-row {padding: var(--space-3); border-radius: var(--radius-control)}
+.brand-row:last-of-type {border-bottom: 0}
+.asset-row,.team-member {gap: var(--space-3); flex-wrap: wrap}
+.asset-filters,.studio-controls,.artifact-toolbar {gap: var(--space-2); flex-wrap: wrap}
+.studio-actions {gap: var(--space-3)}
+.studio-composer {border-color: var(--control-border)}
+.studio-composer:focus-within {border-color: var(--focus-ring)}
+.studio-composer textarea:focus-visible {outline: 2px solid var(--focus-ring)}
+.studio-action,.studio-message.user .message-text,.artifact-panel textarea {border-radius: var(--radius-card)}
+.studio-context,.provider-dialog,.artifact-panel {padding: var(--space-5)}
+.provider-tabs [aria-pressed=true] {outline: 2px solid var(--focus-ring)}
+.studio-model button {max-width: min(220px,32vw)}
+.invite-dialog,.workspace-dialog,.studio-dialog,.artifact-dialog {border-radius: var(--radius-dialog)}
+.empty {padding: var(--space-8) var(--space-4); overflow-wrap: anywhere}
+.empty h2 {font-size: var(--type-section); font-weight: var(--weight-heading); color: var(--text)}
+/* Settings: single content column, stable title and restrained sections. */
+.settings[open] {grid-template-columns: 248px minmax(0,1fr)}
+.settings-nav {padding: var(--space-5) var(--space-4); gap: var(--space-5); min-width: 0}
+#settings-menu {display: none}
+.settings-nav nav {gap: var(--space-1)}
+.settings-nav nav > button,.settings-nav nav > a {border-radius: var(--radius-control); min-height: var(--control-size); font-size: var(--type-control); gap: var(--space-3)}
+.settings-nav .selected {background: var(--active); color: var(--accent)}
+.settings-body {padding: 0 clamp(16px,4vw,48px) var(--space-8); min-height: 0; overflow-x: hidden}
+.settings-top,.settings-inner {width: 100%; max-width: var(--settings-width); margin-inline: auto}
+.settings-top {position: sticky; top: 0; z-index: 4; background: var(--canvas); padding: var(--space-5) 0 var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line)}
+.settings-top h1 {font-size: var(--type-title); font-weight: var(--weight-heading); letter-spacing: -.035em; margin: 0}
+.settings-top .icon-button {min-width: var(--control-size); min-height: var(--control-size)}
+.settings-inner h2 {font-size: var(--type-section); margin: 0 0 var(--space-4); font-weight: var(--weight-heading)}
+.settings-inner h3 {font-size: var(--type-body); margin: 0 0 var(--space-1); font-weight: var(--weight-heading)}
+.settings-card {padding: var(--space-5); background: var(--surface); border-radius: var(--radius-card); border: 1px solid var(--line); min-width: 0}
+.settings-inner .settings-card {margin: 0 0 var(--space-4)}
+.settings-card .fields {gap: var(--space-4)}
+.settings-actions {display: flex; justify-content: flex-end; gap: var(--space-2)}
+.profile-identity {display: flex; align-items: center; gap: var(--space-4); min-width: 0}
+.profile-identity > div {min-width: 0; overflow-wrap: anywhere}
+.profile-identity strong {display: block; font-size: var(--type-section); font-weight: var(--weight-heading)}
+.profile-identity small,#photo-formats {display: block; margin-top: var(--space-1); color: var(--muted); font-size: var(--type-caption)}
+.profile-identity .large-avatar {width: 64px; height: 64px; font-size: 24px; border: 1px solid var(--line)}
+.profile-photo-actions {display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 var(--space-2)}
+.profile-photo-actions form {margin: 0}
+.photo-controls {display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2)}
+.photo-picker {cursor: pointer; position: relative; overflow: hidden}
+.photo-picker input {position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer}
+.photo-picker:focus-within {outline: 2px solid var(--focus-ring); outline-offset: 3px}
+#photo-status {margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--type-caption); max-width: 100%; overflow-wrap: anywhere}
+#photo-status.danger {color: var(--danger)}
+#settings [data-team] {padding: var(--space-4); margin-top: 0}
+#settings [data-load-team] {min-height: var(--space-8)}
+.company-card {border-radius: var(--radius-card); min-height: 68px}
+@media (max-width: 850px) {
+  .settings[open] {grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr)}
+  .settings-nav {padding: var(--space-2); gap: var(--space-2); align-items: center; overflow: hidden}
+  .settings-nav nav {display: none}
+  #settings-menu {display: block; min-width: 0; flex: 1; width: auto; min-height: var(--target-touch)}
+  .settings-nav nav > button,.settings-nav nav > a {white-space: nowrap; flex-shrink: 0}
+  .settings-nav > form button {white-space: nowrap; min-height: var(--control-size); padding: var(--space-2)}
+  .settings-body {padding-inline: var(--space-4)}
+  .settings-card {padding: var(--space-4)}
+}
+@media (max-width: 480px) {
+  .settings-top h1 {font-size: 24px}
+  .settings-top {padding-block: var(--space-3)}
+  .settings-actions .primary {width: 100%}
+  .profile-photo-actions {align-items: flex-start}
+  .studio-attachments {min-width: 0; overflow-wrap: anywhere}
+  .studio-context {padding: var(--space-4)}
+  .studio-composer {width: calc(100% - var(--space-4))}
+  .studio-messages {padding: var(--space-4)}
+  .asset-filters input,.asset-filters select {min-width: 0; width: 100%}
+}
+@media (pointer: coarse) {
+  .primary,.secondary,.text-action,.icon-button,.org-option,.app-nav a,.app-nav button,
+  .settings-nav nav > button,.settings-nav nav > a {min-height: var(--target-touch)}
+  .icon-button {min-width: var(--target-touch)}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important}
+}
+.material-symbols-rounded {width: 1em; height: 1em; overflow: hidden; flex-shrink: 0; font-variant-ligatures: contextual common-ligatures; text-align: center}
+
+.skip-link {position: fixed; top: var(--space-2); left: var(--space-2); z-index: 20; padding: var(--space-3); background: var(--surface); color: var(--text); border-radius: var(--radius-control); transform: translateY(calc(-100% - var(--space-4)))}
+.skip-link:focus {transform: none}

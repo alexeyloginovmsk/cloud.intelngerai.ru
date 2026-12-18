@@ -1,5 +1,6 @@
 (() => {
   const settings = document.querySelector('#settings');
+  const settingsMenu = document.querySelector('#settings-menu');
   const welcome = document.querySelector('#welcome');
   if (welcome) {
     const hour = new Date().getHours();
@@ -15,6 +16,7 @@
       const page = new DOMParser().parseFromString(await response.text(),'text/html');
       const section = page.querySelector('[data-team="'+target.dataset.loadTeam+'"]');
       if (!section || page.documentElement.dataset.orgId !== document.documentElement.dataset.orgId) throw Error();
+      section.querySelector("h2")?.remove();
       target.replaceChildren(section);
     } catch {
       const link = document.createElement('a');
@@ -24,9 +26,18 @@
     } finally { target.removeAttribute('aria-busy'); }
   }
   const openSettings = (tab='profile') => {
+    if (settingsMenu) settingsMenu.value = tab;
     document.querySelectorAll('[data-settings-panel]').forEach(p => p.hidden = p.dataset.settingsPanel !== tab);
-    document.querySelectorAll('[data-settings-tab]').forEach(b => b.classList.toggle('selected', b.dataset.settingsTab === tab));
-    if (!settings.open) settings.showModal();
+    document.querySelectorAll('[data-settings-tab]').forEach(b => {
+      const current = b.dataset.settingsTab === tab;
+      b.classList.toggle('selected', current);
+      if (current) b.setAttribute('aria-current','page');
+      else b.removeAttribute('aria-current');
+    });
+    if (!settings.open) {
+      settings.showModal();
+      settings.querySelector('#close-settings').focus({preventScroll:true});
+    }
     settings.querySelector('.settings-body').scrollTop = 0;
     settings.querySelectorAll('[data-load-team]').forEach(el => {
       if (!el.closest('[hidden]')) loadTeam(el);
@@ -34,6 +45,47 @@
   };
   document.querySelectorAll('[data-open-settings]').forEach(b => b.addEventListener('click', e => {e.preventDefault();closeMobile();openSettings(b.dataset.openSettings || 'profile')}));
   document.querySelectorAll('[data-settings-tab]').forEach(b => b.addEventListener('click', () => openSettings(b.dataset.settingsTab)));
+  settingsMenu?.addEventListener('change', () => {
+    if (settingsMenu.value === 'integrations') location.assign('/integrations');
+    else openSettings(settingsMenu.value);
+  });
+  const photo = document.querySelector('#avatar-file');
+  const photoStatus = document.querySelector('#photo-status');
+  const photoSave = document.querySelector('#avatar-save');
+  if (photo && photoSave) {
+    const syncPhoto = () => {
+      const file = photo.files[0];
+      const invalid = file && (file.size > 5 * 1024 * 1024 || !/image\/(jpeg|png|webp)$/.test(file.type));
+      const message = invalid ? 'Выберите JPEG, PNG или WebP размером до 5 МБ.' : '';
+      photo.setCustomValidity(message);
+      photoSave.hidden = !file;
+      photoSave.disabled = Boolean(invalid);
+      photo.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      photoStatus.hidden = !file;
+      photoStatus.classList.toggle('danger', Boolean(invalid));
+      photoStatus.textContent = message || (file ? file.name : '');
+    };
+    photo.addEventListener('change', syncPhoto);
+    syncPhoto();
+  }
+  settings.querySelectorAll('form[action^="/account/"]').forEach(form => form.addEventListener('submit', event => {
+    if (event.defaultPrevented) return;
+    const submit = form.querySelector('button:not([type]),button[type="submit"]');
+    if (!submit) return;
+    submit.disabled = true;
+    form.setAttribute('aria-busy','true');
+    // Retain original text when returning through the browser history.
+    submit.dataset.originalLabel = submit.textContent;
+    submit.textContent = 'Сохраняем…';
+  }));
+  window.addEventListener('pageshow', () => {
+    settings.querySelectorAll('button[data-original-label]').forEach(button => {
+      button.disabled = false;
+      button.textContent = button.dataset.originalLabel;
+      button.form?.removeAttribute('aria-busy');
+      delete button.dataset.originalLabel;
+    });
+  });
   let closingTimer;
   function closeSettings() {
     if (!settings.open || settings.classList.contains('closing')) return;

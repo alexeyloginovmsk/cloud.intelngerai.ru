@@ -1,4 +1,4 @@
-<div class="heading"><div><div class="muted">Workspace / Brand Hub</div><h1>Брендбуки</h1><p class="muted">Управляйте визуальной идентичностью вашей компании.</p></div>{% if can_edit %}<a class="primary" href="{{url_for('brand_new')}}">{{icon('add')}} Создать брендбук</a>{% endif %}</div>
+<div class="heading"><div><h1>Брендбуки</h1><p class="muted">Управляйте визуальной идентичностью вашей компании.</p></div>{% if can_edit %}<a class="primary" href="{{url_for('brand_new')}}">{{icon('add')}} Создать брендбук</a>{% endif %}</div>
 {% for msg in get_flashed_messages(category_filter=['brand']) %}<p role="status" class="brand-notice">{{msg}}</p>{% endfor %}
 <div class="brand-layout section">
 <section class="panel brand-list"><div class="brand-tabs"><a class="{{'current' if tab=='active' else ''}}" href="{{url_for('brands_index')}}">Все брендбуки</a><a class="{{'current' if tab=='archived' else ''}}" href="{{url_for('brands_index',tab='archived')}}">Архив</a></div>

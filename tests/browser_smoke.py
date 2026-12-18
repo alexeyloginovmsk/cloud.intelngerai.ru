@@ -1,5 +1,7 @@
 """Browser smoke test with synthetic data; invoked by CI, not a runtime dependency."""
 from pathlib import Path
+from io import BytesIO
+from PIL import Image
 from tempfile import TemporaryDirectory
 from threading import Thread
 import shutil
@@ -19,10 +21,10 @@ def main():
             user=User(name="Browser Test",email="browser@example.com",theme="dark")
             user.set_password("browser-test-password")
             full=Organization(name="First workspace",edition="full")
-            lite=Organization(name="Second workspace",edition="lite")
-            db.session.add_all([user,full,lite]);db.session.flush()
+            second=Organization(name="Second workspace",edition="full")
+            db.session.add_all([user,full,second]);db.session.flush()
             db.session.add_all([Membership(user_id=user.id,organization_id=full.id,role="owner"),
-                Membership(user_id=user.id,organization_id=lite.id,role="member"),
+                Membership(user_id=user.id,organization_id=second.id,role="member"),
                 Project(name="Browser project",organization_id=full.id)])
             db.session.commit()
         original=LocalAI.available
@@ -43,18 +45,35 @@ def main():
                 page.locator('input[name=password]').fill("browser-test-password")
                 page.locator('button[type=submit]').click()
                 expect(page.locator("html")).to_have_attribute("data-edition","full")
+                page.evaluate('document.fonts.load(\"400 22px Material Symbols Rounded\", \"close\")')
+                assert page.evaluate("Array.from(document.fonts).some(f => f.family.includes('Material Symbols Rounded') && f.status === 'loaded')")
                 expect(page.locator(".app-sidebar .avatar")).to_have_count(1)
                 expect(page.locator(".app-topbar .avatar")).to_have_count(0)
                 expect(page.locator(".overview-project")).to_contain_text("Browser project")
                 expect(page.locator("[data-connection-label]")).to_have_text("Доступна")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.locator(".app-nav [data-open-settings]").click()
+                expect(page.locator('#settings')).to_be_visible()
+                expect(page.locator('#close-settings')).to_be_focused()
+                expect(page.locator('#avatar-save')).not_to_be_visible()
+                page.locator('#avatar-file').set_input_files({"name":"invalid.txt","mimeType":"text/plain","buffer":b"invalid"})
+                expect(page.locator('#avatar-save')).to_be_disabled()
+                expect(page.locator('#photo-status')).to_have_class("danger")
+                page.locator('#avatar-file').set_input_files([])
+                expect(page.locator('#avatar-save')).not_to_be_visible()
+                photo=BytesIO()
+                Image.new("RGB",(32,32),"#416078").save(photo,format="PNG")
+                page.locator('#avatar-file').set_input_files({"name":"profile.png","mimeType":"image/png","buffer":photo.getvalue()})
+                expect(page.locator('#avatar-save')).to_be_enabled()
+                page.locator('#avatar-save').click()
+                expect(page.locator('#settings .profile-identity img.avatar')).to_be_visible()
                 page.locator('[data-settings-tab="members"]').click()
                 expect(page.locator('#settings [data-team="members"]')).to_contain_text("Владелец")
                 page.locator('[data-settings-tab="invites"]').click()
                 expect(page.locator('#settings [data-team="invites"]')).to_be_visible()
                 page.locator('[data-settings-tab="organization"]').click()
-                expect(page.locator('#settings [data-team="edition"]')).to_be_visible()
+                expect(page.locator('#settings [data-team="edition"]')).to_have_count(0)
+                expect(page.locator('[name="edition"]')).to_have_count(0)
                 page.locator("#settings-switch").click()
                 expect(page.locator("#organization-switcher")).to_be_visible()
                 page.keyboard.press("Escape")
@@ -71,9 +90,10 @@ def main():
                 page.locator("#org-switcher-open").click()
                 expect(page.locator("#organization-switcher")).to_be_visible()
                 page.locator("#organization-switcher").get_by_text("Second workspace",exact=True).click()
-                expect(page.locator("html")).to_have_attribute("data-edition","lite")
+                expect(page.locator("html")).to_have_attribute("data-edition","full")
                 expect(page.locator(".overview-page")).not_to_contain_text("Browser project")
-                expect(page.locator(".setup-section")).to_have_count(0)
+                expect(page.locator(".setup-section")).to_have_count(1)
+                page.wait_for_timeout(350)
                 page.set_viewport_size({"width":390,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.locator("#menu-toggle").click()
@@ -84,9 +104,22 @@ def main():
                 expect(page.locator("#organization-switcher")).not_to_be_visible()
                 page.locator("#menu-close").click()
                 expect(page.locator("#app-sidebar")).not_to_be_visible()
+                # Check all primary routes with external font requests blocked.
+                for route in ["/","/studio","/projects","/brands","/assets","/team","/integrations","/about"]:
+                    response=page.goto(base+route)
+                    assert response.status == 200
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+                page.goto(base+"/")
+                page.locator("#menu-toggle").click()
+                page.locator(".app-nav [data-open-settings]").click()
+                expect(page.locator("#settings-menu")).to_be_visible()
+                page.locator("#settings-menu").select_option("members")
+                expect(page.locator('#settings [data-team="members"]')).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(page.locator("#settings")).not_to_be_visible()
                 assert not errors,errors
                 browser.close()
-            print("Browser smoke passed: desktop, responsive mobile, live search, model status, organization switch and Lite.")
+            print("Browser smoke passed: desktop, responsive mobile, live search, model status, organization switching and profile.")
         finally:
             LocalAI.available=original
             server.shutdown()

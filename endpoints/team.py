@@ -72,14 +72,5 @@ def register_team(app):
 
     @app.post("/team/edition")
     def team_edition():
-        m=context(True)
-        if m.role!="owner":
-            abort(403)
-        edition=request.form.get("edition")
-        if edition not in ("lite","full"):
-            abort(400)
-        db.session.get(Organization,m.organization_id).edition=edition
-        db.session.commit()
-        current_app.logger.info("Edition changed actor=%s org=%s edition=%s", m.user_id,m.organization_id,edition)
-        flash("Версия рабочего пространства обновлена. Материалы и проекты сохранены.")
-        return redirect("/team",code=303)
+        # Legacy clients cannot change server-managed access.
+        abort(403)

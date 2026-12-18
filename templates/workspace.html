@@ -9,6 +9,7 @@
   {% if section=='studio' %}<link rel="stylesheet" href="{{url_for('static',filename='css/studio.css')}}">{% endif %}
   <link rel="stylesheet" href="{{url_for('static',filename='css/motion.css')}}">
   <link rel="stylesheet" href="{{url_for('static',filename='css/redesign.css')}}">
+  <link rel="stylesheet" href="{{url_for('static',filename='css/design-system.css')}}">
   <script defer src="{{url_for('static',filename='js/workspace.js')}}"></script>
   <script defer src="{{url_for('static',filename='js/brands.js')}}"></script>
   {% if section in ['home','integrations'] %}<script defer src="{{url_for('static',filename='js/home.js')}}"></script>{% endif %}
@@ -27,11 +28,12 @@
 {% macro nav_link(key, symbol, endpoint) %}
 <a href="{{url_for(endpoint)}}" class="{{'active' if section==key else ''}}" {% if section==key %}aria-current="page"{% endif %} data-searchable aria-label="{{pages[key]}}" title="{{pages[key]}}">{{ui(symbol)}}<span class="nav-label">{{pages[key]}}</span></a>
 {% endmacro %}
+<a class="skip-link" href="#workspace-content">Перейти к содержимому</a>
 <div class="shell">
   <aside class="sidebar app-sidebar" id="app-sidebar">
     <div class="sidebar-head"><a href="{{url_for('index')}}" class="logo">intelengerAI<span>.</span></a><button type="button" class="icon-button" id="sidebar-collapse" aria-label="Свернуть боковую панель" aria-expanded="true">{{ui('collapse')}}</button><button type="button" class="icon-button sidebar-mobile-close mobile" id="menu-close" aria-label="Закрыть меню">{{ui('close')}}</button></div>
     <button class="org org-switch" type="button" id="org-switcher-open" aria-label="Переключить организацию: {{org.name}}" aria-haspopup="dialog" aria-expanded="false">
-      <span class="org-icon">{{org_mark(org.name)}}</span><span class="org-switch-label"><strong>{{org.name}}</strong><small>{{'Lite' if org.edition=='lite' else 'Полная версия'}}</small></span>{{ui('down','org-chevron')}}
+      <span class="org-icon">{{org_mark(org.name)}}</span><span class="org-switch-label"><strong>{{org.name}}</strong><small>Организация</small></span>{{ui('down','org-chevron')}}
     </button>
     <nav class="app-nav" aria-label="Навигация">
       <small>Рабочее пространство</small>
@@ -53,7 +55,7 @@
       <span class="spacer"></span>
       <button class="workspace-search-trigger" id="search-open" type="button" aria-label="Поиск по рабочему пространству">{{ui('search')}}<span>Поиск</span><kbd>⌘ K</kbd></button>
     </header>
-    <main class="content {{'studio-content' if section=='studio' else ''}}">
+    <main id="workspace-content" tabindex="-1" class="content {{'studio-content' if section=='studio' else ''}}">
       {% if section=='brands' %}{% include 'brands.html' %}{% elif section=='projects' %}{% include 'projects.html' %}{% elif section=='studio' %}{% include 'studio.html' %}{% elif section=='assets' %}{% include 'assets.html' %}{% elif section=='team' %}{% include 'team.html' %}{% elif section=='about' %}{% include 'about.html' %}{% elif section=='integrations' %}{% include 'integrations.html' %}{% else %}{% include 'home.html' %}{% endif %}
     </main>
   </div>
@@ -65,17 +67,14 @@
   {% for company,role in workspace_organizations() %}
     <form method="post" action="{{url_for('organization_switch')}}" data-organization-form>{{csrf()}}<input type="hidden" name="organization_id" value="{{company.id}}">
     <button type="submit" class="org-option {{'org-current' if org.id==company.id else ''}}" {% if org.id==company.id %}disabled aria-current="true"{% endif %}>
-      <span class="org-icon">{{org_mark(company.name)}}</span><span class="org-switch-label"><strong>{{company.name}}</strong><small>{{'Lite' if company.edition=='lite' else 'Полная версия'}} · {{role_names.get(role,role)}}</small></span>{% if org.id==company.id %}{{ui('check')}}{% else %}{{ui('chevron')}}{% endif %}
+      <span class="org-icon">{{org_mark(company.name)}}</span><span class="org-switch-label"><strong>{{company.name}}</strong><small>{{role_names.get(role,role)}}</small></span>{% if org.id==company.id %}{{ui('check')}}{% else %}{{ui('chevron')}}{% endif %}
     </button></form>
   {% endfor %}
   </div>
   <details class="org-action"><summary>{{ui('plus')}} Создать организацию</summary>
     <form action="{{url_for('organization_create')}}" method="post" class="fields" data-organization-form>{{csrf()}}
       <label>Название<input name="name" required maxlength="120" placeholder="Название организации"></label>
-      <fieldset class="edition-options"><legend>Версия</legend>
-        <label><input type="radio" name="edition" value="lite" required><span><strong>Lite</strong><small>Простое рабочее пространство</small></span></label>
-        <label><input type="radio" name="edition" value="full" required checked><span><strong>Полная версия</strong><small>Все доступные функции</small></span></label>
-      </fieldset><button type="submit" class="primary">Создать</button>
+      <button type="submit" class="primary">Создать</button>
     </form>
   </details>
   <details class="org-action"><summary>{{ui('login')}} Присоединиться по приглашению</summary>
@@ -87,21 +86,51 @@
   <label class="search-field">{{ui('search')}}<input type="search" id="search" placeholder="Разделы, проекты, брендбуки, материалы" aria-label="Поиск по рабочему пространству" maxlength="120" autocomplete="off"></label>
   <div class="search-sections" id="search-sections" aria-label="Разделы"></div><p id="search-status" class="muted" role="status"></p><div id="search-results" class="search-results"></div>
 </dialog>
-<dialog class="settings" id="settings"><aside class="settings-nav"><div class="logo">intelengerAI.</div><nav><small>Аккаунт</small><button data-settings-tab="profile">{{icon('person')}} Профиль</button><button data-settings-tab="security">{{icon('shield')}} Безопасность</button><button data-settings-tab="appearance">{{icon('palette')}} Внешний вид</button><small>Рабочее пространство</small><button data-settings-tab="organization">{{icon('business')}} Организация</button><button data-settings-tab="members">{{ui('users')}} Участники</button>
+<dialog class="settings" id="settings" aria-labelledby="settings-title"><aside class="settings-nav"><div class="logo">intelengerAI.</div>
+<select id="settings-menu" aria-label="Раздел настроек">
+  <optgroup label="Аккаунт"><option value="profile">Профиль</option><option value="security">Безопасность</option><option value="appearance">Внешний вид</option></optgroup>
+  <optgroup label="Рабочее пространство"><option value="organization">Организация</option><option value="members">Участники</option>{% if membership.role in ['owner','admin'] %}<option value="invites">Приглашения</option>{% endif %}<option value="integrations">Интеграции</option></optgroup>
+</select>
+<nav aria-label="Разделы настроек"><small>Аккаунт</small><button data-settings-tab="profile">{{icon('person')}} Профиль</button><button data-settings-tab="security">{{icon('shield')}} Безопасность</button><button data-settings-tab="appearance">{{icon('palette')}} Внешний вид</button><small>Рабочее пространство</small><button data-settings-tab="organization">{{icon('business')}} Организация</button><button data-settings-tab="members">{{ui('users')}} Участники</button>
 {% if membership.role in ['owner','admin'] %}<button data-settings-tab="invites">{{icon('mail')}} Приглашения</button>{% endif %}
 <a href="{{url_for('integrations_index')}}">{{ui('plug')}} Интеграции</a>
-</nav><form method="post" action="/logout">{{csrf()}}<button class="danger">{{icon('logout')}} Выйти</button></form></aside><div class="settings-body"><header class="settings-top"><h1>Настройки</h1><button id="close-settings" class="icon-button" aria-label="Закрыть настройки">{{icon('close')}}</button></header><div class="settings-inner">{% for category,msg in get_flashed_messages(with_categories=true) if category!='organization' %}<p role="{{'alert' if category=='avatar_error' else 'status'}}" class="{{'danger' if category=='avatar_error' else ''}}">{{msg}}</p>{% endfor %}
-<section data-settings-panel="profile"><h2>Профиль</h2><div class="row">{{avatar(true)}}<div><strong>{{user.name}}</strong><br><small>IntelengerAI ID · {{user.id}}</small></div></div><form method="post" action="/account/avatar" enctype="multipart/form-data" class="row">{{csrf()}}<label>Фото профиля <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required></label><button class="secondary">{{icon('upload')}} Загрузить фото</button></form><small>JPEG, PNG, WebP · до 5 МБ и 40 Мп. HEIC необходимо экспортировать в JPEG. Автоматическая обрезка до квадрата.</small>{% if user.avatar %}<form method="post" action="/account/avatar/delete">{{csrf()}}<button class="secondary danger">Удалить фото</button></form>{% endif %}<hr class="divider"><form method="post" action="/account/profile" class="fields">{{csrf()}}<label>Имя<input name="name" value="{{user.name}}" maxlength="120" required></label><label>Электронная почта<input value="{{user.email}}" readonly></label><label>О себе<textarea name="bio" maxlength="500" rows="4">{{user.bio}}</textarea></label><div><button class="primary">Сохранить изменения</button></div></form></section>
-<section data-settings-panel="security" hidden><h2>Безопасность</h2><form method="post" action="/account/password" class="fields">{{csrf()}}<label>Текущий пароль<input name="old" type="password" autocomplete="current-password" required maxlength="256"></label><label>Новый пароль<input name="new" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><div><button class="primary">Изменить пароль</button></div></form></section>
-<section data-settings-panel="appearance" hidden><h2>Внешний вид</h2><form method="post" action="/account/theme" class="fields">{{csrf()}}<label>Тема<select name="theme">{% for value,label in [('system','Системная'),('light','Светлая'),('dark','Тёмная')] %}<option value="{{value}}" {% if user.theme==value %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label><div><button class="primary">Сохранить</button></div></form></section>
+</nav><form method="post" action="/logout">{{csrf()}}<button class="danger">{{icon('logout')}} Выйти</button></form></aside><div class="settings-body"><header class="settings-top"><h1 id="settings-title">Настройки</h1><button type="button" id="close-settings" class="icon-button" aria-label="Закрыть настройки">{{icon('close')}}</button></header><div class="settings-inner">{% for category,msg in get_flashed_messages(with_categories=true) if category!='organization' %}<p role="{{'alert' if category=='avatar_error' else 'status'}}" class="{{'danger' if category=='avatar_error' else ''}}">{{msg}}</p>{% endfor %}
+<section data-settings-panel="profile">
+  <h2>Профиль</h2>
+  <div class="settings-card profile-card">
+    <div class="profile-identity">{{avatar(true)}}<div><strong>{{user.name}}</strong><small>IntelengerAI ID · {{user.id}}</small></div></div>
+    <div class="profile-photo-actions">
+      <form method="post" action="/account/avatar" enctype="multipart/form-data" id="avatar-form">{{csrf()}}
+        <div class="photo-controls">
+          <label class="secondary photo-picker" for="avatar-file">{{ui('image')}} <span>{{'Изменить фото' if user.avatar else 'Добавить фото'}}</span>
+            <input id="avatar-file" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required aria-describedby="photo-formats photo-status">
+          </label>
+          <button type="submit" class="primary" id="avatar-save">Сохранить фото</button>
+        </div>
+        <p id="photo-status" role="status" hidden></p>
+      </form>
+      {% if user.avatar %}<form method="post" action="/account/avatar/delete" onsubmit="return confirm('Удалить фото профиля?')">{{csrf()}}<button class="text-action danger">Удалить фото</button></form>{% endif %}
+    </div>
+    <small id="photo-formats">JPEG, PNG или WebP · до 5 МБ, 40 Мп. Фото обрезается до квадрата.</small>
+  </div>
+  <form method="post" action="/account/profile" class="fields settings-card profile-fields">{{csrf()}}
+    <h3>Личные данные</h3>
+    <label>Имя<input name="name" value="{{user.name}}" maxlength="120" autocomplete="name" required></label>
+    <label>Электронная почта<input type="email" value="{{user.email}}" autocomplete="email" readonly><small>Адрес используется для входа в аккаунт.</small></label>
+    <label>О себе<textarea name="bio" maxlength="500" rows="3" placeholder="Расскажите о себе">{{user.bio or ''}}</textarea></label>
+    <div class="settings-actions"><button class="primary">Сохранить изменения</button></div>
+  </form>
+</section>
+<section data-settings-panel="security" hidden><h2>Безопасность</h2><form method="post" action="/account/password" class="fields settings-card">{{csrf()}}<label>Текущий пароль<input name="old" type="password" autocomplete="current-password" required maxlength="256"></label><label>Новый пароль<input name="new" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><div><button class="primary">Изменить пароль</button></div></form></section>
+<section data-settings-panel="appearance" hidden><h2>Внешний вид</h2><form method="post" action="/account/theme" class="fields settings-card">{{csrf()}}<label>Тема<select name="theme">{% for value,label in [('system','Системная'),('light','Светлая'),('dark','Тёмная')] %}<option value="{{value}}" {% if user.theme==value %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label><div><button class="primary">Сохранить</button></div></form></section>
 <section data-settings-panel="organization" hidden>
 <h2>Организация</h2>
-<button class="company-card" id="settings-switch" type="button"><span class="org-icon">{{org_mark(org.name)}}</span>
-<span><strong>{{org.name}}</strong><small>{{role_names.get(membership.role,membership.role)}} · {{'Lite' if org.edition=='lite' else 'Полная версия'}}</small></span>{{ui('down')}}</button>
-{% if membership.role=='owner' %}<div data-load-team="edition"></div>{% endif %}
+<button class="company-card" id="settings-switch" type="button" aria-haspopup="dialog" aria-label="Переключить организацию"><span class="org-icon">{{org_mark(org.name)}}</span>
+<span><strong>{{org.name}}</strong><small>{{role_names.get(membership.role,membership.role)}}</small></span>{{ui('down')}}</button>
+
 </section>
-<section data-settings-panel="members" data-load-team="members" hidden></section>
-{% if membership.role in ['owner','admin'] %}<section data-settings-panel="invites" data-load-team="invites" hidden></section>{% endif %}
+<section data-settings-panel="members" hidden><h2>Участники</h2><div data-load-team="members" aria-live="polite"></div></section>
+{% if membership.role in ['owner','admin'] %}<section data-settings-panel="invites" hidden><h2>Приглашения</h2><div data-load-team="invites" aria-live="polite"></div></section>{% endif %}
 </div></div></dialog>
 </body>
 </html>

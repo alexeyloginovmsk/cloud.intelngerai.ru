@@ -27,27 +27,29 @@ def signup(c, email, company="", code="", edition="full"):
     return c.post("/register", data=dict(csrf=token(c), name="Tester", email=email,
         company=company, code=code, edition=edition, password="long-test-password"))
 
-def test_editions_and_invitations(instance):
-    lite, full, teammate = [instance.test_client() for _ in range(3)]
-    assert signup(lite,"lite@example.com","Lite org",edition="lite").status_code==302
-    assert signup(full,"full@example.com","Full org",edition="full").status_code==302
-    assert b'data-edition="lite"' in lite.get("/").data
-    assert b'data-edition="full"' in full.get("/").data
-    assert b'Artifac' not in lite.get("/about").data
-    assert b'Artifacts 2.0' in full.get("/about").data
-    assert b'studio-attachments' not in lite.get("/studio").data
-    assert b'studio-attachments' in full.get("/studio").data
-    inv = lite.post("/invitations",data=dict(csrf=token(lite),role="member"))
+def test_full_workspace_ignores_client_edition_and_invitations(instance):
+    owner, teammate, legacy = [instance.test_client() for _ in range(3)]
+    assert b'name="edition"' not in owner.get("/register").data
+    assert signup(owner,"owner@example.com","Owner org",edition="lite").status_code==302
+    assert signup(legacy,"legacy@example.com","Legacy org",edition="other").status_code==302
+    assert {org.edition for org in Organization.query.all()}=={"full"}
+    assert b'data-edition="full"' in owner.get("/").data
+    assert b'name="edition"' not in owner.get("/").data
+    assert b'name="edition"' not in owner.get("/team").data
+    assert b'Artifacts 2.0' in owner.get("/about").data
+    assert b'studio-attachments' in owner.get("/studio").data
+    assert owner.post("/team/edition",data=dict(csrf=token(owner),edition="lite")).status_code==403
+    inv = owner.post("/invitations",data=dict(csrf=token(owner),role="member"))
     code = re.search(rb"<code>([^<]+)</code>",inv.data).group(1).decode()
-    assert signup(teammate,"member@example.com",code=code,edition="full").status_code==302
-    assert b'data-edition="lite"' in teammate.get("/").data
-    assert signup(instance.test_client(),"invalid@example.com","Invalid",edition="other").status_code==200
+    assert signup(teammate,"member@example.com",code=code,edition="lite").status_code==302
+    assert b'data-edition="full"' in teammate.get("/").data
     assert Organization.query.count()==2
 
-def test_lite_server_enforcement_and_upgrade(instance):
+def test_reserved_lite_policy_remains_server_enforced(instance):
     c=instance.test_client()
     signup(c,"lite2@example.com","Lite 2",edition="lite")
     org=Organization.query.one()
+    org.edition="lite"  # simulate future server-side policy, not a user action
     project=Project(name="A",organization_id=org.id)
     db.session.add(project)
     db.session.commit()
@@ -55,12 +57,15 @@ def test_lite_server_enforcement_and_upgrade(instance):
     payload=dict(csrf=token(c), title="A", language="svg", project_id=str(project.id), code="<svg></svg>")
     assert c.post("/assets/artifact",data=payload).status_code==403
     assert c.post("/studio/generate",data=dict(csrf=token(c),prompt="test",asset_id=str(Asset.query.one().id))).status_code==403
-    assert c.post("/team/edition",data=dict(csrf=token(c),edition="full")).status_code==303
+    assert c.post("/team/edition",data=dict(csrf=token(c),edition="full")).status_code==403
+    org.edition="full"
+    db.session.commit()
     response=c.post("/assets/artifact",data=payload)
     assert response.status_code==200
     aid=response.json["id"]
     assert c.get(f"/assets/{aid}/versions").status_code==200
-    assert c.post("/team/edition",data=dict(csrf=token(c),edition="lite")).status_code==303
+    org.edition="lite"
+    db.session.commit()
     assert c.get(f"/assets/{aid}/versions").status_code==403
     assert c.get(f"/assets/{aid}/download").status_code==200
 
@@ -118,8 +123,16 @@ def test_migration_preserves_existing_organizations(tmp_path):
         upgrade(directory=directory,revision="0007_asset_versions")
         db.session.execute(text("INSERT INTO organizations (name) VALUES ('Existing')"))
         db.session.commit()
+        upgrade(directory=directory,revision="0008_release")
+        existing=Organization.query.one()
+        existing.edition="lite"
+        project=Project(name="Keep this project",organization_id=existing.id)
+        db.session.add(project)
+        db.session.commit()
         upgrade(directory=directory)
+        db.session.expire_all()
         assert Organization.query.one().edition=="full"
+        assert Project.query.one().name=="Keep this project"
 
 def test_production_validation():
     with pytest.raises(RuntimeError,match="SECRET_KEY"):

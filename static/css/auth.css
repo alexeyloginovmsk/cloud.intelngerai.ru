@@ -1,3 +1,4 @@
+@import url("tokens.css");
 :root{color-scheme:light;--surface:#fff;--text:#171719;--muted:#6b6b72;--field:#f1f1f5;--accent:#6750a4;--focus:#6750a4;--error:#b42318;--button-text:white}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--surface);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .auth-main{display:grid;grid-template-rows:auto 1fr auto;min-width:0;padding:32px clamp(28px,5vw,88px);min-height:100dvh;gap:40px}
@@ -7,20 +8,33 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.045em;margin
 form{display:grid;gap:14px}label{display:grid;gap:6px;font-size:13px;font-weight:600}input,button{width:100%;font:inherit;border:1px solid transparent;border-radius:10px;padding:13px 15px;min-height:48px;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 120ms ease}input{background:var(--field);color:var(--text);outline:none}input::placeholder{color:var(--muted);font-weight:400}input:focus{border-color:var(--focus);box-shadow:0 0 0 3px #6750a420}button{background:var(--accent);color:var(--button-text);font-weight:650;cursor:pointer;margin-top:3px}button:hover{filter:brightness(.93)}button:active{transform:scale(.985)}button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}.hint{margin:0;color:var(--muted);font-size:12px}.error{color:var(--error);font-size:13px}
 .auth-hero{position:sticky;top:0;height:100dvh;min-width:0;overflow:hidden;background:#292330;color:white}.auth-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}.auth-hero img[hidden]{display:none}.hero-fallback{position:absolute;bottom:9%;left:8%;right:8%}.hero-fallback strong{font-size:clamp(32px,4vw,60px);line-height:1.1;letter-spacing:-.05em}.hero-fallback p{max-width:420px;color:#e3dce9;font-size:18px}
 @keyframes auth-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@view-transition{navigation:auto}
+@view-transition{navigation:none}
 ::view-transition-old(root){animation:120ms ease both auth-out}::view-transition-new(root){animation:240ms ease both auth-enter}@keyframes auth-out{to{opacity:0}}
 @media(max-width:800px){body{grid-template-columns:1fr}.auth-hero{display:none}.auth-main{padding:24px;gap:28px}.auth-form{max-width:460px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--surface:#111113;--text:#ededf0;--muted:#a5a5ae;--field:#222226;--accent:#c9b8ff;--focus:#c9b8ff;--error:#ffa8a8;--button-text:#211634}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
-.registration-kind,.edition-picker{border:0;padding:0;margin:0;min-width:0}
-.registration-kind legend,.edition-picker legend{font-weight:650;font-size:13px;margin:0 0 8px}
-.registration-options,.edition-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.registration-kind{border:0;padding:0;margin:0;min-width:0}
+.registration-kind legend{font-weight:650;font-size:13px;margin:0 0 8px}
+.registration-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choice{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--field);border-radius:12px;background:var(--surface);cursor:pointer;min-width:0}
 .choice:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .choice input{width:16px;min-height:16px;height:16px;padding:0;margin:3px 0 0;accent-color:var(--accent);flex:none}
 .choice span{display:grid;gap:4px;line-height:1.35}.choice small{color:var(--muted);font-weight:400;font-size:12px}
-.edition-picker{margin-top:14px}.edition-picker .hint{margin-top:8px}
 [hidden]{display:none!important}.auth-hero{background:linear-gradient(145deg,#292330,#493b61)}
 .error-page{grid-template-columns:1fr}.error-page .auth-main{max-width:680px;width:100%;margin:auto}
-@media(max-width:480px){.registration-options,.edition-options{grid-template-columns:1fr}}
+@media(max-width:480px){.registration-options{grid-template-columns:1fr}}
+
+/* Match account controls to the workspace without changing the existing artwork. */
+:root {--accent: var(--focus-light); --focus: var(--focus-light); --control-border: var(--control-border-light); --button-text: var(--accent-ink-light)}
+@media(prefers-color-scheme:dark) {
+  :root {--accent: var(--focus-dark); --focus: var(--focus-dark); --control-border: var(--control-border-dark); --button-text: var(--accent-ink-dark)}
+}
+body {font-family: var(--font-ui); font-size: var(--type-body)}
+form {gap: var(--space-4)}
+input:not([type="radio"]):not([type="checkbox"]),.choice {border-color: var(--control-border)}
+input,button {border-radius: var(--radius-control); min-height: var(--target-touch)}
+.choice {border-radius: var(--radius-card); padding: var(--space-3)}
+.choice:focus-within, input:focus-visible {outline: 2px solid var(--focus); outline-offset: 3px}
+input:user-invalid {border-color: var(--error)}
+button:disabled {opacity: .65; cursor: not-allowed}

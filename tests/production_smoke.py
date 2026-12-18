@@ -24,7 +24,7 @@ def main():
         assert response.status_code==200
         assert "Secure" in response.headers["Set-Cookie"]
         assert "HttpOnly" in response.headers["Set-Cookie"]
-        assert "lite" in response.text
+        assert 'name="edition"' not in response.text
 
     app=create_app()
     with app.app_context():
@@ -36,13 +36,13 @@ def main():
             name="CI User", email="ci@example.com", password="ci-test-password",
             company="CI Company", edition="lite"))
         assert r.status_code==302, (r.status_code, r.get_data(as_text=True)[-4000:])
-        assert Organization.query.filter_by(name="CI Company").one().edition=="lite"
+        assert Organization.query.filter_by(name="CI Company").one().edition=="full"
         assert User.query.filter_by(email="ci@example.com").count()==1
         assert c.get("/",base_url="https://test.local").status_code==200
         assert consume_limit("smoke","test",2,600)
         assert consume_limit("smoke","test",2,600)
         assert not consume_limit("smoke","test",2,600)
-        print("Production smoke passed: Gunicorn, PostgreSQL, migrations, cookies, Lite registration, rate limit.")
+        print("Production smoke passed: Gunicorn, PostgreSQL, migrations, cookies, server-assigned full workspace, rate limit.")
 
 if __name__=="__main__":
     main()

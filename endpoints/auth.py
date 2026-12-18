@@ -94,9 +94,9 @@ def register_auth(app):
         if not consume_limit("organization-create",uid,5,3600):
             abort(429)
         name = request.form.get("name","").strip()
-        edition = request.form.get("edition","")
-        if not 1<=len(name)<=120 or edition not in ("lite","full"):
-            flash("Укажите название и версию организации.","organization")
+        edition = "full"
+        if not 1<=len(name)<=120:
+            flash("Укажите название организации.","organization")
             return redirect("/#organizations",code=303)
         org = Organization(name=name,edition=edition)
         db.session.add(org)
@@ -215,11 +215,11 @@ def register_auth(app):
             password = request.form.get("password","")
             code = request.form.get("code","").strip()
             company = request.form.get("company","").strip()
-            edition = request.form.get("edition", "full")
+            edition = "full"
             if not consume_limit("register", client_identity(), 10, 300):
                 flash("Слишком много попыток регистрации. Повторите позже.")
                 return render_template("auth.html", mode="register"), 429
-            if not (1<=len(name)<=120 and len(email)<=254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) and 12<=len(password)<=256 and bool(code)!=bool(company) and len(company)<=120 and len(code)<=128 and (bool(code) or edition in ("lite", "full"))):
+            if not (1<=len(name)<=120 and len(email)<=254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) and 12<=len(password)<=256 and bool(code)!=bool(company) and len(company)<=120 and len(code)<=128):
                 flash("Проверьте данные: пароль от 12 символов, компания или код приглашения.")
             else:
                 try:

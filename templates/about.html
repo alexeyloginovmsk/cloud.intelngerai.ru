@@ -3,7 +3,7 @@
 <section class="about-intro section">
 <div class="about-product"><span class="about-mark">{{icon('auto_awesome')}}</span><div><strong class="about-logo">intelengerAI.</strong><p>Creative Workspace</p></div></div>
 <h2>От идеи до дизайна.</h2><p>Единое рабочее пространство для дизайнеров, брендов и креативных команд. Объединяйте проекты, материалы и фирменный стиль, создавайте концепции вместе с ИИ.</p>
-<div class="row"><a class="primary" href="{{url_for('studio_index')}}">Открыть AI Studio {{icon('arrow_forward')}}</a><small>{{'Workspace Lite' if org.edition=='lite' else 'Workspace 4.0'}}</small></div>
+<div class="row"><a class="primary" href="{{url_for('studio_index')}}">Открыть AI Studio {{icon('arrow_forward')}}</a></div>
 </section>
 <section class="section"><h2>Возможности</h2><div class="about-features">
 {% for symbol,name,description,endpoint in [

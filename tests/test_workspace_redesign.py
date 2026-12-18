@@ -23,9 +23,9 @@ def test_create_and_switch_workspaces(instance):
     assert first!=second
     assert User.query.count()==1
     assert db.session.get(Membership,(uid,second)).role=="owner"
-    assert db.session.get(Organization,second).edition=="lite"
+    assert db.session.get(Organization,second).edition=="full"
     response = c.get("/")
-    assert b'data-edition="lite"' in response.data
+    assert b'data-edition="full"' in response.data
     assert b"Only First" not in response.data
     assert b"First" in response.data # only the accessible organizations list
     assert c.post("/organizations/switch",data=dict(csrf=old_csrf,organization_id=first)).status_code==400
@@ -39,7 +39,7 @@ def test_create_and_switch_workspaces(instance):
     assert c.post("/organizations/switch",data=dict(csrf=token(c),organization_id=private)).status_code==403
     assert active(c)==first
     assert b"Private" not in c.get("/").data
-    assert c.post("/organizations/create",data=dict(csrf=token(c),name="Invalid",edition="wrong")).status_code==303
+    assert c.post("/organizations/create",data=dict(csrf=token(c),name="",edition="wrong")).status_code==303
     assert Organization.query.count()==3
     assert b"Invalid" not in c.get("/").data
 
@@ -57,7 +57,7 @@ def test_join_existing_account_preserves_role_and_invitation_once(instance):
     assert active(member)==target
     uid=User.query.filter_by(email="invitee@example.com").one().id
     assert db.session.get(Membership,(uid,target)).role=="designer"
-    assert b'data-edition="lite"' in member.get("/").data
+    assert b'data-edition="full"' in member.get("/").data
     assert member.post("/team/edition",data=dict(csrf=token(member),edition="full")).status_code==403
     assert outsider.post("/organizations/join",data=dict(csrf=token(outsider),code=code)).status_code==303
     assert active(outsider)!=target

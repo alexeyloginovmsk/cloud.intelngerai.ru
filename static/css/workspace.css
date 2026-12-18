@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block');
+@font-face {font-family:"Material Symbols Rounded";src:url("../fonts/material-symbols-rounded.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
 :root{color-scheme:light;--bg:#f3f4f6;--surface:#fff;--text:#19191d;--muted:#696b76;--line:#e4e5e9;--accent:#6750a4;--active:#eee9f8}
 :root[data-theme=dark]{color-scheme:dark;--bg:#111113;--surface:#1a1a1e;--text:#eeeef1;--muted:#a5a5af;--line:#333338;--accent:#c9b8ff;--active:#30283e}
 @media(prefers-color-scheme:dark){:root[data-theme=system]{color-scheme:dark;--bg:#111113;--surface:#1a1a1e;--text:#eeeef1;--muted:#a5a5af;--line:#333338;--accent:#c9b8ff;--active:#30283e}}

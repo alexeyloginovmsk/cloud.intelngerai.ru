@@ -169,12 +169,6 @@ kbd {font:11px system-ui,sans-serif;white-space:nowrap;color:var(--muted);backgr
 .org-action summary .ui-icon {width:17px;height:17px;color:var(--muted)}
 .org-action .fields {gap:10px;padding:10px 0 5px}
 .org-action .fields input {padding:8px}
-.edition-options {border:0;margin:0;padding:0;display:grid;gap:6px}
-.edition-options legend {padding:0;margin-bottom:5px;font-size:12px;color:var(--muted)}
-.edition-options label {display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:7px;padding:8px}
-.edition-options input {width:auto;accent-color:var(--accent)}
-.edition-options label span {display:grid}
-.edition-options label small {font-size:11px}.dialog-notice {color:var(--danger);font-size:13px}
 .search-dialog {width:min(570px,calc(100vw - 28px));margin:12vh auto auto}
 .search-field {display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--muted)}
 .search-field input {border:0;background:transparent;outline:0;min-width:0;flex:1;color:var(--text)}
@@ -337,3 +331,5 @@ kbd {font:11px system-ui,sans-serif;white-space:nowrap;color:var(--muted);backgr
   .content .launch h2 {max-width:88%}
   .overview-aside {grid-row:2}
 }
+
+.dialog-notice {color:var(--danger);font-size:13px}
