@@ -106,6 +106,8 @@
     if(e.key==='Escape' && !document.querySelector('dialog[open]'))closeMobile();
   });
   [orgDialog,searchDialog].forEach(dialog=>{
+    // Search inputs may consume Escape to clear their value instead of closing a modal.
+    dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dialog.close();}},true);
     dialog.querySelector('[data-dialog-close]').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}});
   });

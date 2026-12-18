@@ -55,6 +55,7 @@ def main():
                 page.locator("#search").fill("Browser project")
                 expect(page.locator("#search-results")).to_contain_text("Browser project")
                 page.keyboard.press("Escape")
+                expect(page.locator("#workspace-search-dialog")).not_to_be_visible()
                 page.locator("#org-switcher-open").click()
                 expect(page.locator("#organization-switcher")).to_be_visible()
                 page.locator("#organization-switcher").get_by_text("Second workspace",exact=True).click()
@@ -68,6 +69,7 @@ def main():
                 page.locator("#org-switcher-open").click()
                 expect(page.locator("#organization-switcher")).to_be_visible()
                 page.keyboard.press("Escape")
+                expect(page.locator("#organization-switcher")).not_to_be_visible()
                 page.locator("#menu-close").click()
                 expect(page.locator("#app-sidebar")).not_to_be_visible()
                 assert not errors,errors
