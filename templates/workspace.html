@@ -38,7 +38,7 @@
     <nav class="app-nav" aria-label="Навигация">
       <small>Рабочее пространство</small>
       {{nav_link('home','home','index')}}{{nav_link('studio','studio','studio_index')}}{{nav_link('projects','folder','projects_index')}}{{nav_link('assets','layers','assets_index')}}
-      <small>Бренд</small>{{nav_link('brands','book','brands_index')}}
+      {{nav_link('brands','book','brands_index')}}
       <small>Управление</small>{{nav_link('team','users','team_index')}}{{nav_link('integrations','plug','integrations_index')}}
       <button type="button" data-open-settings="profile" data-searchable aria-label="Настройки" title="Настройки">{{ui('settings')}} <span class="nav-label">Настройки</span></button>
     </nav>
