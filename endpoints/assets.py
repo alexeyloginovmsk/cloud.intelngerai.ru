@@ -84,6 +84,24 @@ def register_assets(app):
             project_names={p.id:p.name for p in projects}, brand_names={b.id:b.name for b in brands},
             can_edit=m.role in EDITORS)
 
+    @app.get("/assets/<int:aid>/thumbnail")
+    def asset_thumbnail(aid):
+        m = membership()
+        asset = find(m,aid)
+        if asset.mime not in ("image/png","image/jpeg","image/webp"):
+            abort(404)
+        try:
+            with Image.open(BytesIO(asset.data)) as image:
+                if image.width * image.height > 25_000_000:
+                    abort(404)
+                image.thumbnail((360,220))
+                output = BytesIO()
+                image.convert("RGB").save(output,format="JPEG",quality=82)
+                output.seek(0)
+        except (OSError,ValueError,Image.DecompressionBombError):
+            abort(404)
+        return send_file(output,mimetype="image/jpeg",max_age=0)
+
     @app.post("/assets/upload")
     def asset_upload():
         m = membership(True)

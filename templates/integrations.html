@@ -1,0 +1,12 @@
+<div class="integration-page">
+  <header class="overview-heading"><div><h1>Интеграции</h1><p class="muted">Подключения к моделям ИИ</p></div><a class="overview-primary" href="{{url_for('studio_index')}}">{{ui('studio')}} AI Studio</a></header>
+  <div class="integration-list">
+    {% for provider in home_providers %}
+    <section class="integration-card">
+      <header>{{ui('chip')}}<div><h2>{{provider.label}}</h2><small>{{'Запросы обрабатываются настроенным локальным сервером' if provider.id=='local' else 'Запросы и выбранный бренд-контекст передаются внешнему провайдеру'}}</small></div></header>
+      {% for model in provider.models %}<div class="integration-model"><span>{{model}}</span><span class="connection-status" data-connection data-provider="{{provider.id}}" data-model="{{model}}"><span class="connection-dot"></span><span data-connection-label>Проверяем…</span></span></div>{% endfor %}
+    </section>
+    {% else %}<div class="overview-empty">{{ui('chip')}}<div><strong>Нет настроенных моделей</strong><small>Оператор сервера может подключить провайдера через .env.</small></div></div>{% endfor %}
+  </div>
+  {% if membership.role=='owner' %}<p class="integration-note">{{ui('help')}} Параметры подключения и ключи задаются оператором сервера в .env. Ключи не отображаются в интерфейсе.</p>{% endif %}
+</div>

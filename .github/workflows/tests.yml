@@ -33,6 +33,13 @@ jobs:
         env:
           DATABASE_URL: sqlite:////tmp/intelenger-ci.sqlite3
       - run: python -m pytest -q
+      - name: Browser smoke tests
+        run: |
+          python -m pip install playwright
+          if ! command -v google-chrome >/dev/null && ! command -v google-chrome-stable >/dev/null; then
+            python -m playwright install --with-deps chromium
+          fi
+          python -m tests.browser_smoke
       - name: Production startup and PostgreSQL smoke test
         env:
           APP_ENV: production

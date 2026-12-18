@@ -67,7 +67,8 @@ def test_workspace_overview(app):
     assert response.json["brand_count"] == 1
     assert response.json["projects"][0]["name"] == "Own project"
     assert response.headers["Cache-Control"] == "no-store"
-    assert b"home-skeleton" in c.get("/").data
+    assert b"overview-page" in c.get("/").data
+    assert b"Own project" in c.get("/").data
 
 
 def test_about_page(app):

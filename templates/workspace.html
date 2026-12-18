@@ -1,13 +1,92 @@
 <!doctype html>
-<html lang="ru" data-theme="{{user.theme}}" data-edition="{{org.edition}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IntelengerAI Workspace</title><link rel="stylesheet" href="{{url_for('static',filename='css/workspace.css')}}"><script defer src="{{url_for('static',filename='js/workspace.js')}}"></script><script defer src="{{url_for('static',filename='js/brands.js')}}"></script>{% if section not in ["brands","projects","studio","assets","about","team"] %}<script defer src="{{url_for('static',filename='js/home.js')}}"></script>{% endif %}{% if section=='studio' %}<link rel="stylesheet" href="{{url_for('static',filename='css/studio.css')}}"><script defer src="{{url_for('static',filename='js/studio.js')}}"></script><script defer src="{{url_for('static',filename='js/studio-tools.js')}}"></script>{% endif %}<link rel="stylesheet" href="{{url_for('static',filename='css/motion.css')}}"></head><body>
+<html lang="ru" data-theme="{{user.theme}}" data-edition="{{org.edition}}" data-org-id="{{org.id}}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  {% set section = section|default('home') %}
+  {% set pages={'home':'Обзор','studio':'AI Studio','projects':'Проекты','brands':'Брендбуки','assets':'Материалы','team':'Команда','integrations':'Интеграции','about':'О сервисе'} %}
+  <title>{{pages.get(section,'Обзор')}} · IntelengerAI</title>
+  <link rel="stylesheet" href="{{url_for('static',filename='css/workspace.css')}}">
+  {% if section=='studio' %}<link rel="stylesheet" href="{{url_for('static',filename='css/studio.css')}}">{% endif %}
+  <link rel="stylesheet" href="{{url_for('static',filename='css/motion.css')}}">
+  <link rel="stylesheet" href="{{url_for('static',filename='css/redesign.css')}}">
+  <script defer src="{{url_for('static',filename='js/workspace.js')}}"></script>
+  <script defer src="{{url_for('static',filename='js/brands.js')}}"></script>
+  {% if section in ['home','integrations'] %}<script defer src="{{url_for('static',filename='js/home.js')}}"></script>{% endif %}
+  {% if section=='studio' %}<script defer src="{{url_for('static',filename='js/studio.js')}}"></script><script defer src="{{url_for('static',filename='js/studio-tools.js')}}"></script>{% endif %}
+</head>
+<body>
+{% from 'ui_icons.html' import ui %}
 {% macro icon(name) %}<span class="material-symbols-rounded" aria-hidden="true">{{name}}</span>{% endmacro %}
-{% macro avatar(large=false) %}{% if user.avatar %}<img class="avatar {{'large-avatar' if large else ''}}" src="/account/avatar" alt="Аватар">{% else %}<span class="avatar {{'large-avatar' if large else ''}}">{{user.name[0]|upper}}</span>{% endif %}{% endmacro %}
+{% macro avatar(large=false) %}{% if user.avatar %}<img class="avatar {{'large-avatar' if large else ''}}" src="/account/avatar" alt="Аватар">{% else %}<span class="avatar {{'large-avatar' if large else ''}}">{{user.name.split()[:2]|map('first')|join|upper}}</span>{% endif %}{% endmacro %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{csrf_token()}}">{% endmacro %}
-<div class="shell"><aside class="sidebar"><div class="sidebar-head"><div class="logo">intelengerAI.</div><button type="button" class="icon-button" id="sidebar-collapse" aria-label="Свернуть боковую панель" aria-expanded="true">{{icon("chevron_left")}}</button></div><div class="org"><span class="org-icon">{{icon('business')}}</span><div><strong>{{org.name}}</strong><br><small>{{"Workspace Lite" if org.edition=="lite" else "Workspace"}}</small></div></div><nav><small>Рабочее пространство</small><a class="{{'active' if section not in ['brands','projects','studio','assets','about','team'] else ''}}" href="/" data-searchable>{{icon('home')}} <span>Главная</span></a>{% for symbol,label in [('auto_awesome','AI Studio'),('menu_book','Брендбуки'),('folder','Проекты'),('collections','Материалы')] %}<a class="{{'active' if (section=='brands' and symbol=='menu_book') or (section=='projects' and symbol=='folder') or (section=='studio' and symbol=='auto_awesome') or (section=='assets' and symbol=='collections') else ''}}" href="{{url_for('brands_index') if symbol=='menu_book' else url_for('projects_index') if symbol=='folder' else url_for('studio_index') if symbol=='auto_awesome' else url_for('assets_index') if symbol=='collections' else '/#planned'}}" data-searchable>{{icon(symbol)}} <span>{{label}}</span></a>{% endfor %}<small>Организация</small><a class="{{'active' if section=='team' else ''}}" href="{{url_for('team_index')}}" data-searchable>{{icon('group')}} <span>Команда</span></a><button type="button" data-open-settings data-searchable>{{icon('settings')}} <span>Настройки</span></button><a class="about-nav {{'active' if section=='about' else ''}}" href="{{url_for('about_index')}}" data-searchable>{{icon('info')}} <span>О сервисе</span></a></nav><div class="bottom"><div class="sidebar-footer"><button type="button" data-open-settings>Настройки аккаунта</button><a href="{{url_for('about_index')}}" {% if section=='about' %}aria-current="page"{% endif %}>О сервисе</a><small>{{'Workspace Lite' if org.edition=='lite' else 'Workspace 4.0'}}</small></div><button class="plain profile" data-open-settings>{{avatar()}}<span><strong>{{user.name}}</strong><br><small>{{membership.role|capitalize}}</small></span></button></div></aside>
-<div><header class="topbar"><button class="icon-button mobile" id="menu-toggle" aria-label="Меню">{{icon('menu')}}</button><div class="search">{{icon('search')}}<input id="search" placeholder="Поиск разделов" aria-label="Поиск разделов"><small>⌘K</small></div><span class="spacer"></span><button class="plain profile" data-open-settings>{{avatar()}}<span>{{user.name}}</span>{{icon('expand_more')}}</button></header>
-<main class="content {{'studio-content' if section=='studio' else ''}}">{% if section=='brands' %}{% include 'brands.html' %}{% elif section=='projects' %}{% include 'projects.html' %}{% elif section=='studio' %}{% include 'studio.html' %}{% elif section=='assets' %}{% include 'assets.html' %}{% elif section=='team' %}{% include 'team.html' %}{% elif section=='about' %}{% include 'about.html' %}{% else %}{% include 'home.html' %}{% endif %}</main></div></div>
-<dialog class="settings" id="settings"><aside class="settings-nav"><div class="logo">intelengerAI.</div><nav><small>Аккаунт</small><button data-settings-tab="profile">{{icon('person')}} Профиль</button><button data-settings-tab="security">{{icon('shield')}} Безопасность</button><button data-settings-tab="appearance">{{icon('palette')}} Внешний вид</button><small>Рабочее пространство</small><button data-settings-tab="organization">{{icon('business')}} Организация</button><small>Сеанс</small><form method="post" action="/logout">{{csrf()}}<button class="danger">{{icon('logout')}} Выйти</button></form></nav></aside><div class="settings-body"><header class="settings-top"><h1>Настройки</h1><button id="close-settings" class="icon-button" aria-label="Закрыть настройки">{{icon('close')}}</button></header><div class="settings-inner">{% for category,msg in get_flashed_messages(with_categories=true) %}<p role="{{'alert' if category=='avatar_error' else 'status'}}" class="{{'danger' if category=='avatar_error' else ''}}">{{msg}}</p>{% endfor %}
+{% set role_names={'owner':'Владелец','admin':'Администратор','designer':'Дизайнер','member':'Участник'} %}
+{% macro nav_link(key, symbol, endpoint) %}
+<a href="{{url_for(endpoint)}}" class="{{'active' if section==key else ''}}" {% if section==key %}aria-current="page"{% endif %} data-searchable aria-label="{{pages[key]}}" title="{{pages[key]}}">{{ui(symbol)}}<span class="nav-label">{{pages[key]}}</span></a>
+{% endmacro %}
+<div class="shell">
+  <aside class="sidebar app-sidebar" id="app-sidebar">
+    <div class="sidebar-head"><a href="{{url_for('index')}}" class="logo">intelengerAI<span>.</span></a><button type="button" class="icon-button" id="sidebar-collapse" aria-label="Свернуть боковую панель" aria-expanded="true">{{ui('collapse')}}</button><button type="button" class="icon-button sidebar-mobile-close mobile" id="menu-close" aria-label="Закрыть меню">{{ui('close')}}</button></div>
+    <button class="org org-switch" type="button" id="org-switcher-open" aria-label="Переключить организацию: {{org.name}}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="org-icon">{{org.name[:2]|upper}}</span><span class="org-switch-label"><strong>{{org.name}}</strong><small>{{'Lite' if org.edition=='lite' else 'Полная версия'}}</small></span>{{ui('down','org-chevron')}}
+    </button>
+    <nav class="app-nav" aria-label="Навигация">
+      <small>Рабочее пространство</small>
+      {{nav_link('home','home','index')}}{{nav_link('studio','studio','studio_index')}}{{nav_link('projects','folder','projects_index')}}{{nav_link('assets','layers','assets_index')}}
+      <small>Бренд</small>{{nav_link('brands','book','brands_index')}}
+      <small>Управление</small>{{nav_link('team','users','team_index')}}{{nav_link('integrations','plug','integrations_index')}}
+      <button type="button" data-open-settings="profile" data-searchable aria-label="Настройки" title="Настройки">{{ui('settings')}} <span class="nav-label">Настройки</span></button>
+    </nav>
+    <div class="bottom app-sidebar-bottom">
+      <button class="plain profile" type="button" data-open-settings="profile" aria-label="Профиль: {{user.name}}">{{avatar()}}<span class="profile-label"><strong>{{user.name}}</strong><small>{{role_names.get(membership.role,membership.role)}}</small></span>{{ui('chevron','profile-chevron')}}</button>
+      <div class="sidebar-tools"><a href="{{url_for('about_index')}}" aria-label="О сервисе" title="О сервисе" {% if section=='about' %}aria-current="page"{% endif %}>{{ui('help')}}<span>О сервисе</span></a><button type="button" data-open-settings="appearance" aria-label="Внешний вид" title="Внешний вид">{{ui('sun')}}</button></div>
+    </div>
+  </aside>
+  <button type="button" class="mobile-backdrop" id="mobile-backdrop" aria-label="Закрыть меню" hidden></button>
+  <div class="workspace-main">
+    <header class="topbar app-topbar">
+      <button type="button" class="icon-button mobile" id="menu-toggle" aria-label="Открыть меню" aria-controls="app-sidebar" aria-expanded="false">{{ui('menu')}}</button>
+      <div class="breadcrumbs"><span>{{org.name}}</span>{{ui('chevron')}}<strong>{{pages.get(section,'Обзор')}}</strong></div>
+      <span class="spacer"></span>
+      <button class="workspace-search-trigger" id="search-open" type="button" aria-label="Поиск по рабочему пространству">{{ui('search')}}<span>Поиск</span><kbd>⌘ K</kbd></button>
+    </header>
+    <main class="content {{'studio-content' if section=='studio' else ''}}">
+      {% if section=='brands' %}{% include 'brands.html' %}{% elif section=='projects' %}{% include 'projects.html' %}{% elif section=='studio' %}{% include 'studio.html' %}{% elif section=='assets' %}{% include 'assets.html' %}{% elif section=='team' %}{% include 'team.html' %}{% elif section=='about' %}{% include 'about.html' %}{% elif section=='integrations' %}{% include 'integrations.html' %}{% else %}{% include 'home.html' %}{% endif %}
+    </main>
+  </div>
+</div>
+<dialog id="organization-switcher" class="workspace-dialog organization-dialog" aria-labelledby="organization-heading">
+  <header><h2 id="organization-heading">Организации</h2><button class="icon-button" type="button" data-dialog-close aria-label="Закрыть">{{ui('close')}}</button></header>
+  {% for message in get_flashed_messages(category_filter=['organization']) %}<p class="dialog-notice" role="alert">{{message}}</p>{% endfor %}
+  <div class="organization-list">
+  {% for company,role in workspace_organizations() %}
+    <form method="post" action="{{url_for('organization_switch')}}" data-organization-form>{{csrf()}}<input type="hidden" name="organization_id" value="{{company.id}}">
+    <button type="submit" class="org-option {{'org-current' if org.id==company.id else ''}}" {% if org.id==company.id %}disabled aria-current="true"{% endif %}>
+      <span class="org-icon">{{company.name[:2]|upper}}</span><span class="org-switch-label"><strong>{{company.name}}</strong><small>{{'Lite' if company.edition=='lite' else 'Полная версия'}} · {{role_names.get(role,role)}}</small></span>{% if org.id==company.id %}{{ui('check')}}{% else %}{{ui('chevron')}}{% endif %}
+    </button></form>
+  {% endfor %}
+  </div>
+  <details class="org-action"><summary>{{ui('plus')}} Создать организацию</summary>
+    <form action="{{url_for('organization_create')}}" method="post" class="fields" data-organization-form>{{csrf()}}
+      <label>Название<input name="name" required maxlength="120" placeholder="Название организации"></label>
+      <fieldset class="edition-options"><legend>Версия</legend>
+        <label><input type="radio" name="edition" value="lite" required><span><strong>Lite</strong><small>Простое рабочее пространство</small></span></label>
+        <label><input type="radio" name="edition" value="full" required checked><span><strong>Полная версия</strong><small>Все доступные функции</small></span></label>
+      </fieldset><button type="submit" class="primary">Создать</button>
+    </form>
+  </details>
+  <details class="org-action"><summary>{{ui('login')}} Присоединиться по приглашению</summary>
+    <form action="{{url_for('organization_join')}}" method="post" class="fields" data-organization-form>{{csrf()}}<label>Код приглашения<input name="code" maxlength="128" required autocomplete="off"></label><button type="submit" class="primary">Присоединиться</button></form>
+  </details>
+</dialog>
+<dialog id="workspace-search-dialog" class="workspace-dialog search-dialog" aria-labelledby="search-title">
+  <header><h2 id="search-title">Поиск</h2><button type="button" class="icon-button" data-dialog-close aria-label="Закрыть">{{ui('close')}}</button></header>
+  <label class="search-field">{{ui('search')}}<input type="search" id="search" placeholder="Разделы, проекты, брендбуки, материалы" aria-label="Поиск по рабочему пространству" maxlength="120" autocomplete="off"></label>
+  <div class="search-sections" id="search-sections" aria-label="Разделы"></div><p id="search-status" class="muted" role="status"></p><div id="search-results" class="search-results"></div>
+</dialog>
+<dialog class="settings" id="settings"><aside class="settings-nav"><div class="logo">intelengerAI.</div><nav><small>Аккаунт</small><button data-settings-tab="profile">{{icon('person')}} Профиль</button><button data-settings-tab="security">{{icon('shield')}} Безопасность</button><button data-settings-tab="appearance">{{icon('palette')}} Внешний вид</button><small>Рабочее пространство</small><button data-settings-tab="organization">{{icon('business')}} Организация</button><small>Сеанс</small><form method="post" action="/logout">{{csrf()}}<button class="danger">{{icon('logout')}} Выйти</button></form></nav></aside><div class="settings-body"><header class="settings-top"><h1>Настройки</h1><button id="close-settings" class="icon-button" aria-label="Закрыть настройки">{{icon('close')}}</button></header><div class="settings-inner">{% for category,msg in get_flashed_messages(with_categories=true) if category!='organization' %}<p role="{{'alert' if category=='avatar_error' else 'status'}}" class="{{'danger' if category=='avatar_error' else ''}}">{{msg}}</p>{% endfor %}
 <section data-settings-panel="profile"><h2>Профиль</h2><div class="row">{{avatar(true)}}<div><strong>{{user.name}}</strong><br><small>IntelengerAI ID · {{user.id}}</small></div></div><form method="post" action="/account/avatar" enctype="multipart/form-data" class="row">{{csrf()}}<label>Фото профиля <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required></label><button class="secondary">{{icon('upload')}} Загрузить фото</button></form><small>JPEG, PNG, WebP · до 5 МБ и 40 Мп. HEIC необходимо экспортировать в JPEG. Автоматическая обрезка до квадрата.</small>{% if user.avatar %}<form method="post" action="/account/avatar/delete">{{csrf()}}<button class="secondary danger">Удалить фото</button></form>{% endif %}<hr class="divider"><form method="post" action="/account/profile" class="fields">{{csrf()}}<label>Имя<input name="name" value="{{user.name}}" maxlength="120" required></label><label>Электронная почта<input value="{{user.email}}" readonly></label><label>О себе<textarea name="bio" maxlength="500" rows="4">{{user.bio}}</textarea></label><div><button class="primary">Сохранить изменения</button></div></form></section>
 <section data-settings-panel="security" hidden><h2>Безопасность</h2><form method="post" action="/account/password" class="fields">{{csrf()}}<label>Текущий пароль<input name="old" type="password" autocomplete="current-password" required maxlength="256"></label><label>Новый пароль<input name="new" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><div><button class="primary">Изменить пароль</button></div></form></section>
 <section data-settings-panel="appearance" hidden><h2>Внешний вид</h2><form method="post" action="/account/theme" class="fields">{{csrf()}}<label>Тема<select name="theme">{% for value,label in [('system','Системная'),('light','Светлая'),('dark','Тёмная')] %}<option value="{{value}}" {% if user.theme==value %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label><div><button class="primary">Сохранить</button></div></form></section>
-<section data-settings-panel="organization" hidden><h2>Организация</h2><p>{{org.name}} · {{'Lite' if org.edition=='lite' else 'Полная версия'}}</p><p class="muted">Ваша роль: {{membership.role}}</p><a class="secondary" href="{{url_for('team_index')}}">Управление организацией</a></section></div></div></dialog></body></html>
+<section data-settings-panel="organization" hidden><h2>Организация</h2><p>{{org.name}} · {{'Lite' if org.edition=='lite' else 'Полная версия'}}</p><p class="muted">Ваша роль: {{membership.role}}</p><a class="secondary" href="{{url_for('team_index')}}">Управление организацией</a></section></div></div></dialog>
+</body>
+</html>
